@@ -1,16 +1,95 @@
-# React + Vite
+# App Meteo
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Progetto settimanale della Settimana 10 del percorso Front-End EPICODE.
 
-Currently, two official plugins are available:
+App in React per cercare una città e consultare il meteo attuale e dei
+prossimi giorni, con i dati di [OpenWeather](https://openweathermap.org/api).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+> **Lavori in corso.** La sezione [Stato](#stato) dice cosa è in piedi e cosa
+> manca.
 
-## React Compiler
+## Richieste della traccia
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Campo di ricerca: la ricerca parte all'invio, non a ogni tasto
+- Un gruppo di città preferite, raggiungibili con un clic
+- Interfaccia divisa in componenti
+- Pagina «non trovata» per gli indirizzi che non esistono
+- Avviso «città non trovata» quando la ricerca non dà risultati, che è cosa
+  diversa dalla pagina non trovata
 
-## Expanding the Oxlint configuration
+Il grafico delle temperature non è richiesto: è un extra.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## Indirizzi
+
+| Rotta | Cosa mostra |
+| --- | --- |
+| `/` | Presentazione e campo di ricerca |
+| `/citta` | Le città preferite con la temperatura di adesso |
+| `/meteo/:citta` | Il meteo della città scritta nell'indirizzo |
+| qualsiasi altro | Pagina non trovata |
+
+Campo di ricerca e preferiti stanno nella cornice, quindi sono presenti su
+tutte le rotte.
+
+## Stack
+
+- React 19 con Vite 8
+- react-router 8 per le rotte
+- React Bootstrap 2 per l'interfaccia
+- Recharts per il grafico
+- react-icons per le icone
+- oxlint e Prettier
+
+## Configurazione
+
+Serve una chiave gratuita di OpenWeather, da
+[home.openweathermap.org](https://home.openweathermap.org/api_keys). Una
+chiave appena creata può impiegare fino a due ore a diventare attiva.
+
+Copia `.env.example` in `.env` e scrivici la chiave:
+
+```
+VITE_OPENWEATHER_KEY=la_tua_chiave
+```
+
+`.env` è ignorato da git. Vale però la pena dirlo: in un'app front-end la
+chiave finisce comunque nel bundle ed è visibile dalla scheda Network del
+browser. `.env` serve a non versionarla, non a renderla segreta: per
+nasconderla davvero la chiamata andrebbe fatta da un server.
+
+## Avvio
+
+```
+npm install
+npm run dev
+```
+
+`npm run lint` per il linter, `npm run build` per la versione di produzione.
+
+## I dati
+
+Tre chiamate per città:
+
+1. `/geo/1.0/direct` — dal nome alle coordinate. Un elenco vuoto significa
+   città inesistente, ed è il caso dell'avviso «città non trovata».
+2. `/data/2.5/weather` — temperatura, umidità, vento, descrizione, alba e
+   tramonto.
+3. `/data/2.5/forecast` — quaranta rilevazioni ogni tre ore su cinque giorni,
+   i dati del grafico.
+
+La seconda e la terza partono insieme, perché non dipendono l'una dall'altra.
+
+## Stato
+
+Fatto:
+
+- repo, impianto Vite, dipendenze
+- strato dati: indirizzi dell'API, caricamento in una sola funzione, città
+  preferite statiche
+- quattro rotte con cornice e pagine segnaposto
+
+Da fare:
+
+- hook di caricamento, pagine vere e componenti dei dati
+- avviso «città non trovata» e pagina non trovata definitiva
+- grafico, stile e responsive
