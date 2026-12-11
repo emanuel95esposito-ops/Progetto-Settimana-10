@@ -1,3 +1,51 @@
-const Meteo = () => <h1>Meteo</h1>;
+import { Alert, Spinner } from 'react-bootstrap';
+import { useParams } from 'react-router';
+import { useMeteo } from '../hooks/useMeteo.js';
+
+const Meteo = () => {
+	// il :citta dell'indirizzo. useParams decodifica da solo %20 e accenti
+	const { citta } = useParams();
+	const { dati, isLoading, errore } = useMeteo(citta);
+
+	if (isLoading) {
+		return (
+			<div className='text-center py-5'>
+				<Spinner animation='border' role='status' />
+				<p className='mt-3 mb-0'>Carico il meteo di {citta}…</p>
+			</div>
+		);
+	}
+
+	// guasto vero: rete giu', chiave scaduta, API che risponde male
+	if (errore) {
+		return <Alert variant='danger'>Non riesco a caricare il meteo: {errore}</Alert>;
+	}
+
+	// la richiesta e' andata a buon fine ma la citta' non esiste. Non e' un
+	// errore e non e' la pagina non trovata: e' un avviso dentro la pagina,
+	// e la barra di ricerca resta dov'e' perche' sta nel Layout
+	if (!dati?.trovata) {
+		return (
+			<Alert variant='warning'>
+				<Alert.Heading>Città non trovata</Alert.Heading>
+				<p className='mb-0'>
+					Nessun risultato per «{citta}». Controlla il nome e riprova.
+				</p>
+			</Alert>
+		);
+	}
+
+	const { luogo, attuale } = dati;
+
+	return (
+		<section>
+			<h1 className='h3'>
+				{luogo.nome}, {luogo.paese}
+			</h1>
+			<p className='display-1 mb-0'>{Math.round(attuale.main.temp)}°</p>
+			<p className='text-capitalize fs-5'>{attuale.weather[0].description}</p>
+		</section>
+	);
+};
 
 export default Meteo;
