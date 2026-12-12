@@ -457,12 +457,16 @@ a.card:hover {
 	white-space: nowrap;
 }
 
-/* il disegno si adatta alla card: il viewBox fa il resto */
+/* il disegno si adatta alla card, ma fino a un certo punto: oltre gli
+   11rem non diventa piu' leggibile, diventa solo una riga piu' alta.
+   Il tetto vale per tutti e due gli archi, sole e pressione */
 .arco {
 	display: block;
 	width: 100%;
+	max-width: 11rem;
 	height: auto;
 	margin-top: 0.6rem;
+	margin-inline: auto;
 }
 
 /* ResponsiveContainer non ha misure proprie: le chiede al genitore. Senza
@@ -509,6 +513,60 @@ a.card:hover {
 	white-space: nowrap;
 }
 
+/* i cinque gradini dell'indice. Blocchi staccati e non una sfumatura
+   continua perche' il dato e' discreto: l'API manda un numero da 1 a 5,
+   non una posizione lungo una scala */
+.pista-aria {
+	display: flex;
+	align-items: center;
+	gap: 0.25rem;
+	height: 0.75rem;
+	margin-top: 0.35rem;
+}
+
+.pista-aria .gradino {
+	flex: 1;
+	height: 0.5rem;
+	border-radius: 999px;
+	opacity: 0.4;
+}
+
+/* il gradino corrente si distingue per altezza e pienezza, non per un
+   anello: con 4 px di spazio fra i blocchi un contorno sborderebbe
+   addosso ai vicini */
+.pista-aria .acceso {
+	height: 0.75rem;
+	opacity: 1;
+}
+
+/* gli estremi della scala, come il 950 e il 1050 sotto la pressione */
+.estremi-aria {
+	display: flex;
+	justify-content: space-between;
+	margin-top: 0.45rem;
+	font-size: 0.7rem;
+	color: rgba(255, 255, 255, 0.55);
+	margin-bottom: 0.4rem;
+}
+
+/* stessa nota a due colonne della card del sole */
+.polveri {
+	display: flex;
+	justify-content: space-between;
+	gap: 0 0.4rem;
+	flex-wrap: wrap;
+}
+
+.polveri strong {
+	font-weight: 500;
+	color: rgba(255, 255, 255, 0.92);
+	white-space: nowrap;
+}
+
+.polveri > span {
+	white-space: nowrap;
+}
+
 /* l'involucro delle previsioni: su telefono non si nota, perche' ripete la
    stessa colonna con lo stesso spazio della pila che lo contiene. Da tablet
    in su diventa una cella sola della griglia */
@@ -531,7 +589,10 @@ a.card:hover {
 		/* la destra piu' larga della sinistra: con due colonne uguali la
 		   pista delle barre scende a 135 px, meno che su telefono */
 		grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-		align-items: start;
+		/* stretch e non start: cosi' le due colonne sono alte uguali, e
+		   quella piu' corta ha dello spazio da distribuire. Senza, ognuna
+		   si ferma dove finisce il suo contenuto e il fondo resta a scalini */
+		align-items: stretch;
 	}
 
 	/* riga e colonna sono scritte a mano tutte e tre. Lasciando scegliere
@@ -543,13 +604,76 @@ a.card:hover {
 		grid-row: 1;
 	}
 
+	/* le due colonne finiscono alla stessa altezza: quella piu' corta spande
+	   lo spazio che le avanza negli stacchi fra le sue card, invece di
+	   lasciarlo tutto in fondo. Un'altezza fissa non funzionerebbe, perche'
+	   cambiano tutte e due con i dati: la riga delle raffiche nella card del
+	   vento vale 36 px e c'e' solo quando l'API la manda, e le percentuali
+	   di pioggia nella previsione fanno oscillare la destra di 68 */
 	.pila > .griglia-dati {
 		grid-column: 1;
 		grid-row: 2;
+		align-content: space-between;
 	}
 
 	.pila > .blocco-previsioni {
 		grid-column: 2;
 		grid-row: 2;
+		justify-content: space-between;
 	}
+}
+
+/* la barra di ricerca prende lo stesso vetro delle card: stesso fondo,
+   stesso bordo, stessa sfocatura. Il bottone non e' piu' un blocco
+   staccato, e' la lente dentro il campo */
+.barra-ricerca {
+	background: rgba(84, 99, 132, 0.28);
+	border: 1px solid rgba(255, 255, 255, 0.09);
+	border-radius: 999px;
+	backdrop-filter: blur(12px);
+	-webkit-backdrop-filter: blur(12px);
+	overflow: hidden;
+}
+
+/* il campo sparisce dentro il gruppo: niente fondo, niente bordo, e
+   nemmeno l'anello che Bootstrap accende al fuoco, perche' qui a
+   illuminarsi e' tutta la barra */
+.barra-ricerca .form-control,
+.barra-ricerca .form-control:focus {
+	padding-left: 1rem;
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+	color: #fff;
+}
+
+.barra-ricerca .form-control::placeholder {
+	color: rgba(255, 255, 255, 0.5);
+}
+
+/* la crocetta che Chrome aggiunge ai campi di ricerca e' nera su scuro:
+   invertita si vede, e resta cliccabile */
+.barra-ricerca .form-control::-webkit-search-cancel-button {
+	filter: invert(1);
+	opacity: 0.5;
+	cursor: pointer;
+}
+
+.barra-ricerca .lente {
+	display: flex;
+	align-items: center;
+	padding: 0 1rem 0 0.5rem;
+	border: 0;
+	background: transparent;
+	color: rgba(255, 255, 255, 0.65);
+}
+
+.barra-ricerca .lente:hover {
+	color: #fff;
+}
+
+/* il fuoco si vede sulla barra intera, non sul pezzo che lo ha preso */
+.barra-ricerca:focus-within {
+	border-color: rgba(255, 255, 255, 0.3);
+	background: rgba(84, 99, 132, 0.4);
 }
