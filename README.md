@@ -69,8 +69,8 @@ Tre chiamate per città:
 
 1. `/geo/1.0/direct` — dal nome alle coordinate. Un elenco vuoto significa
    città inesistente, ed è il caso dell'avviso «città non trovata».
-2. `/data/2.5/weather` — temperatura, umidità, vento, descrizione, alba e
-   tramonto.
+2. `/data/2.5/weather` — temperatura, umidità, vento, pressione,
+   descrizione, alba e tramonto.
 3. `/data/2.5/forecast` — quaranta rilevazioni ogni tre ore su cinque giorni,
    i dati del grafico.
 
@@ -97,12 +97,13 @@ Fatto:
 - quattro rotte con cornice, ricerca al submit, preferiti
 - avviso «città non trovata» e pagina non trovata, che sono cose diverse
 - sfondo che cambia con la condizione e con giorno o notte, in dieci varianti
-- testata, prossime ore, previsione a cinque giorni con le barre
-- quattro card di dettaglio: percepita, umidità, visibilità, precipitazioni
+- testata, prossime ore, previsione a cinque giorni con le barre su scala
+  comune, il righello allineato alle barre e la legenda
+- sette card di dettaglio: percepita, umidità, visibilità, precipitazioni,
+  vento con la rosa, alba e tramonto sull'arco, pressione sul quadrante
 
 Da fare:
 
-- card vento, alba e pressione
 - qualità dell'aria, che richiede una quarta chiamata all'API
 - il grafico con Recharts
 - impianti distinti per tablet e desktop: ora il layout è quello stretto
@@ -113,3 +114,8 @@ Approssimazioni note:
   `/weather` non lo fornisce
 - i giorni sono raggruppati per data UTC, quindi per le città molto a est o
   a ovest qualche rilevazione può finire nel giorno accanto
+- dopo il tramonto la card del sole mostra l'alba di oggi, già passata:
+  `/weather` non fornisce quella del giorno dopo
+- minime e massime vengono arrotondate **prima** di calcolare la posizione
+  di barre e trattino, non solo per scriverle: altrimenti due giorni che
+  mostrano la stessa temperatura finiscono in due punti diversi della pista

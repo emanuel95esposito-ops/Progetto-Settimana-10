@@ -1,3 +1,10 @@
+/* le colonne della previsione stanno qui perche' le usano due blocchi
+   diversi, le righe e il righello sotto: se cambiano in un posto solo
+   i numeri non corrispondono piu' agli estremi delle barre */
+:root {
+	--colonne-giorno: 2.9rem 2.6rem 2.1rem 1fr 2.3rem;
+}
+
 /* il cielo di base, per le pagine che non ne mettono uno proprio:
    Home, Citta' e la pagina non trovata */
 body {
@@ -252,7 +259,7 @@ a.card:hover {
 
 .giorno-riga {
 	display: grid;
-	grid-template-columns: 2.9rem 2.6rem 2.1rem 1fr 2.3rem;
+	grid-template-columns: var(--colonne-giorno);
 	align-items: center;
 	gap: 0.5rem;
 	padding: 0.52rem 0;
@@ -319,11 +326,54 @@ a.card:hover {
 }
 
 .scala-gradi {
-	display: flex;
-	justify-content: space-between;
+	display: grid;
+	grid-template-columns: var(--colonne-giorno);
+	gap: 0.5rem;
 	padding-top: 0.45rem;
 	font-size: 0.68rem;
 	color: rgba(255, 255, 255, 0.42);
+}
+
+/* i gradi vanno solo sopra la pista, cioe' nella quarta colonna:
+   e' questo che li fa coincidere con gli estremi delle barre */
+.scala-gradi div {
+	grid-column: 4;
+	display: flex;
+	justify-content: space-between;
+}
+
+.legenda-giorni {
+	display: flex;
+	gap: 1.1rem;
+	padding-top: 0.6rem;
+	font-size: 0.7rem;
+	color: rgba(255, 255, 255, 0.55);
+}
+
+.legenda-giorni span {
+	display: flex;
+	align-items: center;
+	gap: 0.35rem;
+}
+
+/* flex: none o i campioni si schiacciano accanto al testo */
+.legenda-giorni i {
+	flex: none;
+}
+
+.campione-barra {
+	width: 1.2rem;
+	height: 0.5rem;
+	border-radius: 999px;
+	background: linear-gradient(90deg, #3fa3e8, #8ed479);
+}
+
+.campione-segno {
+	width: 2px;
+	height: 0.85rem;
+	border-radius: 1px;
+	background: #fff;
+	box-shadow: 0 0 0 1px rgba(10, 16, 36, 0.45);
 }
 
 .dato {
@@ -354,4 +404,53 @@ a.card:hover {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: 0.7rem;
+}
+
+/* la card del vento prende tutte e due le colonne: tabella e bussola
+   affiancate non stanno in meta' griglia. 1 / -1 vuol dire dalla prima
+   linea all'ultima, senza sapere quante colonne ci sono */
+.card-larga {
+	grid-column: 1 / -1;
+}
+
+.vento-corpo {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+}
+
+/* min-width: 0 serve o il testo lungo allarga la colonna invece di
+   andare a capo: e' il comportamento predefinito degli elementi flex */
+.vento-corpo .tabella-vento {
+	flex: 1;
+	min-width: 0;
+}
+
+.tabella-vento div {
+	display: flex;
+	justify-content: space-between;
+	padding: 0.4rem 0;
+	font-size: 0.95rem;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.11);
+}
+
+.tabella-vento div:last-child {
+	border-bottom: none;
+}
+
+.tabella-vento span {
+	color: rgba(255, 255, 255, 0.64);
+}
+
+.tabella-vento strong {
+	font-weight: 500;
+	white-space: nowrap;
+}
+
+/* il disegno si adatta alla card: il viewBox fa il resto */
+.arco {
+	display: block;
+	width: 100%;
+	height: auto;
+	margin-top: 0.6rem;
 }

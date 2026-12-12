@@ -1,4 +1,7 @@
 import CardDato from './CardDato.jsx';
+import Vento from './Vento.jsx';
+import Sole from './Sole.jsx';
+import Pressione from './Pressione.jsx';
 
 // le note stanno fuori dal componente: non dipendono da React e cosi'
 // non vengono ricreate a ogni render
@@ -45,6 +48,12 @@ const Dettagli = ({ attuale, previsioni }) => {
 					prossimo.pop * 100,
 				)}%.`}
 			/>
+
+			<Vento attuale={attuale} />
+
+			<Sole attuale={attuale} />
+
+			<Pressione attuale={attuale} />
 		</div>
 	);
 };
