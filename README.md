@@ -14,8 +14,8 @@ prossimi giorni, con i dati di [OpenWeather](https://openweathermap.org/api).
 - Avviso «città non trovata» quando la ricerca non dà risultati, che è cosa
   diversa dalla pagina non trovata
 
-Il grafico delle temperature e l'impianto a due colonne da tablet non sono
-richiesti dalla traccia: sono extra.
+Il grafico delle temperature, l'impianto a due colonne da tablet e la
+qualità dell'aria non sono richiesti dalla traccia: sono extra.
 
 ## Indirizzi
 
@@ -64,14 +64,15 @@ npm run dev
 
 `npm run lint` per il linter, `npm run build` per la versione di produzione.
 
-La build avvisa che il bundle supera i 500 kB: Recharts da solo porta il JS
-da 347 a 762 kB. È il prezzo del grafico ed è una scelta consapevole —
+La build avvisa che il bundle supera i 500 kB: Recharts da solo vale circa
+415 kB, e il JS passa da 347 a 764 kB. È il prezzo del grafico ed è una
+scelta consapevole —
 spezzarlo con `import()` dinamico avrebbe aggiunto un caricamento differito
 che la traccia non chiede.
 
 ## I dati
 
-Tre chiamate per città:
+Quattro chiamate per città:
 
 1. `/geo/1.0/direct` — dal nome alle coordinate. Un elenco vuoto significa
    città inesistente, ed è il caso dell'avviso «città non trovata».
@@ -80,8 +81,11 @@ Tre chiamate per città:
 3. `/data/2.5/forecast` — quaranta rilevazioni ogni tre ore su cinque giorni:
    prossime ore, previsione a cinque giorni, curva dell'andamento e, dalla
    prima rilevazione, punto di rugiada e probabilità di pioggia.
+4. `/data/2.5/air_pollution` — l'indice di qualità dell'aria da 1 a 5 e le
+   concentrazioni degli otto inquinanti.
 
-La seconda e la terza partono insieme, perché non dipendono l'una dall'altra.
+La seconda, la terza e la quarta partono insieme, perché nessuna dipende
+dalle altre.
 
 Le previsioni arrivano come quaranta punti in fila, uno ogni tre ore.
 `src/data/giorni.js` li raggruppa per data: serve perché il massimo e il
@@ -107,14 +111,13 @@ Fatto:
 - testata, prossime ore, previsione a cinque giorni con le barre su scala
   comune, il righello allineato alle barre e la legenda
 - curva dell'andamento della temperatura sui cinque giorni, con Recharts
-- sette card di dettaglio: percepita, umidità, visibilità, precipitazioni,
-  vento con la rosa, ora locale con il sole sull'arco, pressione sul quadrante
+- otto card di dettaglio: percepita, umidità, visibilità, precipitazioni,
+  vento con la rosa, ora locale con il sole sull'arco, pressione sul quadrante,
+  qualità dell'aria sulla scala a cinque gradini
 - da 768 px la pagina si apre in due colonne: testata a tutta larghezza,
   card dei dati a sinistra, previsioni a destra
-
-Da fare:
-
-- qualità dell'aria, che richiede una quarta chiamata all'API
+- barra di ricerca con lo stesso vetro delle card e la lente al posto del
+  bottone
 
 Approssimazioni note:
 
@@ -132,3 +135,10 @@ Approssimazioni note:
 - minime e massime vengono arrotondate **prima** di calcolare la posizione
   di barre e trattino, non solo per scriverle: altrimenti due giorni che
   mostrano la stessa temperatura finiscono in due punti diversi della pista
+- la qualità dell'aria è l'indice sintetico di OpenWeather, da 1 a 5: i
+  cinque gradini della scala sono i suoi, non soglie decise qui. Le due
+  polveri in fondo alla card sono le più note fra gli otto inquinanti che
+  l'API restituisce, non l'intero conto da cui esce l'indice
+- le quattro chiamate partono insieme e un errore su una fa fallire tutto il
+  caricamento: se `/air_pollution` non risponde, la pagina mostra l'avviso
+  rosso anche quando meteo e previsioni sarebbero arrivati
