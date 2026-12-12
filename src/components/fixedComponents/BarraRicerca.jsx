@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Button, Form, InputGroup } from 'react-bootstrap';
+import { Form, InputGroup } from 'react-bootstrap';
 import { useNavigate } from 'react-router';
+import { BsSearch } from 'react-icons/bs';
 
 // la ricerca parte al submit, non a ogni tasto: con un'API grossa come
 // questa, cercare a onChange vuol dire una chiamata per lettera
@@ -24,7 +25,7 @@ const BarraRicerca = () => {
 
 	return (
 		<Form onSubmit={cerca} className='flex-grow-1' role='search'>
-			<InputGroup>
+			<InputGroup className='barra-ricerca'>
 				<Form.Control
 					type='search'
 					value={testo}
@@ -32,9 +33,9 @@ const BarraRicerca = () => {
 					placeholder='Cerca una città'
 					aria-label='Cerca una città'
 				/>
-				<Button type='submit' variant='primary'>
-					Cerca
-				</Button>
+				<button type='submit' className='lente' aria-label='Cerca'>
+					<BsSearch size={16} />
+				</button>
 			</InputGroup>
 		</Form>
 	);
