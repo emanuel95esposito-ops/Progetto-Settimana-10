@@ -20,3 +20,7 @@ export const urlMeteo = (lat, lon) =>
 
 export const urlPrevisioni = (lat, lon) =>
 	url('/data/2.5/forecast', { lat, lon, units: 'metric', lang: 'it' });
+
+// la qualità dell'aria. Niente units né lang: risponde solo con numeri,
+// non c'è nessun testo da tradurre e nessuna unità da scegliere
+export const urlAria = (lat, lon) => url('/data/2.5/air_pollution', { lat, lon });

@@ -45,7 +45,7 @@ const Meteo = () => {
 		);
 	}
 
-	const { luogo, attuale, previsioni } = dati;
+	const { luogo, attuale, previsioni, aria } = dati;
 	const giorni = perGiorno(previsioni, attuale);
 
 	return (
@@ -62,7 +62,7 @@ const Meteo = () => {
 				<Andamento previsioni={previsioni} />
 			</div>
 
-			<Dettagli attuale={attuale} previsioni={previsioni} />
+			<Dettagli attuale={attuale} previsioni={previsioni} aria={aria} />
 		</section>
 	);
 };

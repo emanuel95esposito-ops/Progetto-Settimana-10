@@ -1,4 +1,4 @@
-import { urlGeo, urlMeteo, urlPrevisioni } from './config.js';
+import { urlAria, urlGeo, urlMeteo, urlPrevisioni } from './config.js';
 
 // un solo punto in cui si parla con la rete: controlla la risposta e
 // restituisce il JSON, cosi' le funzioni sotto non ripetono mai questi righi
@@ -11,7 +11,8 @@ const chiedi = async (indirizzo, signal) => {
 };
 
 // tutto il meteo di una citta' in un colpo solo.
-// Tre chiamate: prima le coordinate, poi, in parallelo, adesso e previsioni
+// Quattro chiamate: prima le coordinate, poi in parallelo adesso,
+// previsioni e aria
 export const caricaMeteo = async (nome, signal) => {
 	const luoghi = await chiedi(urlGeo(nome), signal);
 
@@ -23,11 +24,12 @@ export const caricaMeteo = async (nome, signal) => {
 
 	const { lat, lon, name, country, local_names: nomiLocali } = luoghi[0];
 
-	// le due chiamate non dipendono l'una dall'altra: Promise.all le fa
+	// le tre chiamate non dipendono l'una dall'altra: Promise.all le fa
 	// partire insieme invece di aspettare la prima per cominciare la seconda
-	const [attuale, previsioni] = await Promise.all([
+	const [attuale, previsioni, aria] = await Promise.all([
 		chiedi(urlMeteo(lat, lon), signal),
 		chiedi(urlPrevisioni(lat, lon), signal),
+		chiedi(urlAria(lat, lon), signal),
 	]);
 
 	return {
@@ -37,6 +39,7 @@ export const caricaMeteo = async (nome, signal) => {
 		luogo: { nome: nomiLocali?.it ?? name, paese: country },
 		attuale,
 		previsioni,
+        aria,
 	};
 };
 

@@ -2,6 +2,7 @@ import CardDato from './CardDato.jsx';
 import Vento from './Vento.jsx';
 import Sole from './Sole.jsx';
 import Pressione from './Pressione.jsx';
+import Aria from './Aria.jsx';
 
 // le note stanno fuori dal componente: non dipendono da React e cosi'
 // non vengono ricreate a ogni render
@@ -16,7 +17,7 @@ const notaPercepita = (attuale) => {
 const notaVisibilita = (metri) =>
 	metri >= 10000 ? 'Aria tersa.' : 'Ridotta dalle condizioni in corso.';
 
-const Dettagli = ({ attuale, previsioni }) => {
+const Dettagli = ({ attuale, previsioni, aria }) => {
 	const prossimo = previsioni.list[0];
 	// 'rain' c'e' solo se ha piovuto: senza il ?? avremmo 'undefined mm'
 	const caduta = attuale.rain?.['1h'] ?? 0;
@@ -54,6 +55,8 @@ const Dettagli = ({ attuale, previsioni }) => {
 			<Sole attuale={attuale} />
 
 			<Pressione attuale={attuale} />
+
+			<Aria aria={aria} />
 		</div>
 	);
 };
