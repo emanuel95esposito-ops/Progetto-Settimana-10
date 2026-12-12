@@ -14,7 +14,8 @@ prossimi giorni, con i dati di [OpenWeather](https://openweathermap.org/api).
 - Avviso «città non trovata» quando la ricerca non dà risultati, che è cosa
   diversa dalla pagina non trovata
 
-Il grafico delle temperature non è richiesto: è un extra.
+Il grafico delle temperature e l'impianto a due colonne da tablet non sono
+richiesti dalla traccia: sono extra.
 
 ## Indirizzi
 
@@ -35,7 +36,7 @@ tutte le rotte.
 - React Bootstrap 2 e Bootstrap 5.3 (tema scuro)
 - react-icons per le icone meteo
 - oxlint e Prettier
-- Recharts: installato, non ancora usato — serve al grafico, che manca
+- Recharts 3 per la curva delle temperature
 
 ## Configurazione
 
@@ -63,6 +64,11 @@ npm run dev
 
 `npm run lint` per il linter, `npm run build` per la versione di produzione.
 
+La build avvisa che il bundle supera i 500 kB: Recharts da solo porta il JS
+da 347 a 762 kB. È il prezzo del grafico ed è una scelta consapevole —
+spezzarlo con `import()` dinamico avrebbe aggiunto un caricamento differito
+che la traccia non chiede.
+
 ## I dati
 
 Tre chiamate per città:
@@ -71,8 +77,9 @@ Tre chiamate per città:
    città inesistente, ed è il caso dell'avviso «città non trovata».
 2. `/data/2.5/weather` — temperatura, umidità, vento, pressione,
    descrizione, alba e tramonto.
-3. `/data/2.5/forecast` — quaranta rilevazioni ogni tre ore su cinque giorni,
-   i dati del grafico.
+3. `/data/2.5/forecast` — quaranta rilevazioni ogni tre ore su cinque giorni:
+   prossime ore, previsione a cinque giorni, curva dell'andamento e, dalla
+   prima rilevazione, punto di rugiada e probabilità di pioggia.
 
 La seconda e la terza partono insieme, perché non dipendono l'una dall'altra.
 
@@ -99,23 +106,29 @@ Fatto:
 - sfondo che cambia con la condizione e con giorno o notte, in dieci varianti
 - testata, prossime ore, previsione a cinque giorni con le barre su scala
   comune, il righello allineato alle barre e la legenda
+- curva dell'andamento della temperatura sui cinque giorni, con Recharts
 - sette card di dettaglio: percepita, umidità, visibilità, precipitazioni,
-  vento con la rosa, alba e tramonto sull'arco, pressione sul quadrante
+  vento con la rosa, ora locale con il sole sull'arco, pressione sul quadrante
+- da 768 px la pagina si apre in due colonne: testata a tutta larghezza,
+  card dei dati a sinistra, previsioni a destra
 
 Da fare:
 
 - qualità dell'aria, che richiede una quarta chiamata all'API
-- il grafico con Recharts
-- impianti distinti per tablet e desktop: ora il layout è quello stretto
 
 Approssimazioni note:
 
 - il punto di rugiada viene dalle previsioni, non dal meteo di adesso:
   `/weather` non lo fornisce
-- i giorni sono raggruppati per data UTC, quindi per le città molto a est o
-  a ovest qualche rilevazione può finire nel giorno accanto
-- dopo il tramonto la card del sole mostra l'alba di oggi, già passata:
-  `/weather` non fornisce quella del giorno dopo
+- i giorni sono raggruppati per data UTC, e da lì vengono anche i nomi sotto
+  l'asse del grafico: per le città molto a est o a ovest qualche rilevazione
+  può finire nel giorno accanto
+- l'ora grande della card del sole è quella della rilevazione (`dt`), non
+  l'orologio di adesso, quindi può essere indietro di qualche minuto. È la
+  stessa da cui si ricava la posizione del sole sull'arco: numero e disegno
+  dicono sempre lo stesso istante
+- la curva dell'andamento è disegnata su gradi interi, non sui decimali
+  dell'API: le oscillazioni sotto il grado non si vedono
 - minime e massime vengono arrotondate **prima** di calcolare la posizione
   di barre e trattino, non solo per scriverle: altrimenti due giorni che
   mostrano la stessa temperatura finiscono in due punti diversi della pista
