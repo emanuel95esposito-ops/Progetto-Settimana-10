@@ -1,14 +1,7 @@
 import { Alert, Spinner } from 'react-bootstrap';
 import { useParams } from 'react-router';
 import { useMeteo } from '../hooks/useMeteo.js';
-import Sfondo from '../components/Sfondo.jsx';
-import { eNotte, famigliaCielo } from '../data/sfondo.js';
-import Testata from '../components/Testata.jsx';
-import { perGiorno } from '../data/giorni.js';
-import ProssimeOre from '../components/ProssimeOre.jsx';
-import Giorni from '../components/Giorni.jsx';
-import Andamento from '../components/Andamento.jsx';
-import Dettagli from '../components/Dettagli.jsx';
+import Cruscotto from '../components/Cruscotto.jsx';
 
 const Meteo = () => {
 	// il :citta dell'indirizzo. useParams decodifica da solo %20 e accenti
@@ -46,24 +39,14 @@ const Meteo = () => {
 	}
 
 	const { luogo, attuale, previsioni, aria } = dati;
-	const giorni = perGiorno(previsioni, attuale);
 
 	return (
-		<section className='pila'>
-			<Sfondo famiglia={famigliaCielo(attuale)} notte={eNotte(attuale)} />
-			<Testata luogo={luogo} attuale={attuale} oggi={giorni[0]} />
-
-			{/* i tre blocchi delle previsioni stanno insieme perche' da tablet
-			    in su occupano una colonna sola: senza questo involucro la
-			    griglia dovrebbe collocarli uno per uno */}
-			<div className='blocco-previsioni'>
-				<ProssimeOre attuale={attuale} previsioni={previsioni} />
-				<Giorni giorni={giorni} />
-				<Andamento previsioni={previsioni} />
-			</div>
-
-			<Dettagli attuale={attuale} previsioni={previsioni} aria={aria} />
-		</section>
+		<Cruscotto
+			luogo={luogo}
+			attuale={attuale}
+			previsioni={previsioni}
+			aria={aria}
+		/>
 	);
 };
 
