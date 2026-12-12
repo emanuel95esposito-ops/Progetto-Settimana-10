@@ -8,7 +8,7 @@ import Preferiti from './Preferiti.jsx';
 // Outlet e' il buco dove il router infila la pagina dell'indirizzo corrente
 const Layout = () => (
 	<>
-		<Navbar expand='md' className='bg-body-tertiary border-bottom'>
+		<Navbar expand='md' className='bg-transparent'>
 			<Container fluid='lg' className='gap-3'>
 				<Navbar.Brand as={Link} to='/'>
 					Meteo

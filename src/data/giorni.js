@@ -1,0 +1,47 @@
+// /forecast risponde con 40 punti da tre ore l'uno, in fila. Qui si
+// raggruppano per data, cosi' si possono chiedere gli estremi veri di una
+// giornata, che /weather da solo non sa dare
+export const perGiorno = (previsioni) => {
+	const giorni = new Map();
+
+	for (const punto of previsioni.list) {
+		// dt_txt e' '2026-12-12 15:00:00': i primi dieci caratteri sono la data
+		const data = punto.dt_txt.slice(0, 10);
+
+		if (!giorni.has(data)) {
+			giorni.set(data, []);
+		}
+		giorni.get(data).push(punto);
+	}
+
+	return (
+		[...giorni.entries()]
+			// l'ultimo giorno del forecast e' troncato: con uno o due punti
+			// minimo e massimo coincidono e la barra non dice niente
+			.filter(
+				([, punti], indice, tutti) =>
+					indice < tutti.length - 1 || punti.length >= 4,
+			)
+			.map(([data, punti]) => ({
+				data,
+				min: Math.min(...punti.map((punto) => punto.main.temp_min)),
+				max: Math.max(...punti.map((punto) => punto.main.temp_max)),
+				// la probabilita' di pioggia del giorno e' la piu' alta fra le sue ore
+				pioggia: Math.max(...punti.map((punto) => punto.pop)),
+				// l'icona di meta' giornata racconta il giorno meglio di quella
+				// delle tre di notte
+				icona: punti[Math.floor(punti.length / 2)].weather[0].icon,
+			}))
+	);
+};
+
+// '2026-12-13' -> 'Sab'. Si parte da mezzogiorno e non da mezzanotte,
+// altrimenti il fuso puo' spostare la data al giorno prima
+export const etichettaGiorno = (data, indice) => {
+	if (indice === 0) return 'Oggi';
+
+	const quando = new Date(`${data}T12:00:00`);
+	const nome = quando.toLocaleDateString('it-IT', { weekday: 'short' });
+
+	return nome.charAt(0).toUpperCase() + nome.slice(1);
+};

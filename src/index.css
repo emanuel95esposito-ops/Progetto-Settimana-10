@@ -1,0 +1,357 @@
+/* il cielo di base, per le pagine che non ne mettono uno proprio:
+   Home, Citta' e la pagina non trovata */
+body {
+	min-height: 100vh;
+	background: linear-gradient(
+		180deg,
+		#0b1024 0%,
+		#141c38 38%,
+		#1e2a4e 70%,
+		#2a3a63 100%
+	);
+	background-attachment: fixed;
+}
+
+/* lo sfondo sta dietro a tutto e non scorre con la pagina */
+.cielo {
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+}
+
+.cielo--sereno {
+	background: linear-gradient(
+		180deg,
+		#1663bd 0%,
+		#2e82d6 40%,
+		#68aae4 72%,
+		#a8cfee 100%
+	);
+}
+
+.cielo--sereno.cielo--notte {
+	background: linear-gradient(
+		180deg,
+		#0b1024 0%,
+		#141c38 38%,
+		#1e2a4e 70%,
+		#2a3a63 100%
+	);
+}
+
+.cielo--nuvoloso {
+	background: linear-gradient(
+		180deg,
+		#5b7a99 0%,
+		#7793ad 38%,
+		#9ab0c4 72%,
+		#c2d0dc 100%
+	);
+}
+
+.cielo--nuvoloso.cielo--notte {
+	background: linear-gradient(
+		180deg,
+		#0c1222 0%,
+		#19233c 40%,
+		#27334f 72%,
+		#3a4868 100%
+	);
+}
+
+.cielo--pioggia {
+	background: linear-gradient(
+		180deg,
+		#59646f 0%,
+		#6e7883 34%,
+		#7e8794 66%,
+		#8d95a1 100%
+	);
+}
+
+.cielo--pioggia.cielo--notte {
+	background: linear-gradient(
+		180deg,
+		#171c25 0%,
+		#252c38 38%,
+		#333b49 70%,
+		#434c5c 100%
+	);
+}
+
+.cielo--temporale {
+	background: linear-gradient(
+		180deg,
+		#1d2130 0%,
+		#2b3043 38%,
+		#3a4058 70%,
+		#4a5170 100%
+	);
+}
+
+.cielo--neve {
+	background: linear-gradient(
+		180deg,
+		#7e8fa3 0%,
+		#9aa9ba 38%,
+		#b7c3d0 72%,
+		#d8dfe6 100%
+	);
+}
+
+.cielo--neve.cielo--notte {
+	background: linear-gradient(
+		180deg,
+		#131a2a 0%,
+		#202a41 40%,
+		#303c57 72%,
+		#46536f 100%
+	);
+}
+
+.cielo--nebbia {
+	background: linear-gradient(
+		180deg,
+		#7c838b 0%,
+		#8e949b 38%,
+		#a2a7ad 72%,
+		#b8bcc1 100%
+	);
+}
+
+/* le card di Bootstrap diventano vetro. Non si apre nessun componente:
+   si ridefiniscono le variabili che Bootstrap stesso legge per disegnarle */
+.card {
+	--bs-card-bg: rgba(84, 99, 132, 0.28);
+	--bs-card-border-color: rgba(255, 255, 255, 0.09);
+	--bs-card-border-radius: 1.3rem;
+	--bs-card-inner-border-radius: 1.15rem;
+	backdrop-filter: blur(12px);
+	-webkit-backdrop-filter: blur(12px);
+}
+
+/* l'etichetta piccola in cima a ogni card, come nel mockup */
+.titolo-card {
+	margin-bottom: 0.7rem;
+	font-size: 0.72rem;
+	font-weight: 600;
+	letter-spacing: 0.07em;
+	text-transform: uppercase;
+	color: rgba(255, 255, 255, 0.58);
+}
+
+a.card {
+	transition:
+		background-color 0.15s ease,
+		transform 0.15s ease;
+}
+
+a.card:hover {
+	--bs-card-bg: rgba(84, 99, 132, 0.42);
+	transform: translateY(-2px);
+}
+
+.testata {
+	text-align: center;
+	padding: 1rem 0 1.8rem;
+}
+
+.testata .luogo {
+	margin: 0;
+	font-size: 2.15rem;
+	font-weight: 400;
+	letter-spacing: -0.01em;
+	text-shadow: 0 1px 12px rgba(0, 0, 0, 0.35);
+}
+
+.testata .grado {
+	margin: 0.2rem 0 0;
+	font-size: 6.5rem;
+	font-weight: 100;
+	line-height: 1.05;
+	letter-spacing: -0.04em;
+	text-shadow: 0 2px 18px rgba(0, 0, 0, 0.3);
+}
+
+.testata .cond {
+	margin: 0;
+	font-size: 1.3rem;
+	color: rgba(255, 255, 255, 0.85);
+}
+
+.testata .estremi {
+	margin: 0.15rem 0 0;
+	font-size: 1.3rem;
+	font-weight: 500;
+	color: rgba(255, 255, 255, 0.85);
+}
+
+@media (min-width: 48rem) {
+	.testata .grado {
+		font-size: 7.5rem;
+	}
+}
+
+@media (min-width: 75rem) {
+	.testata .grado {
+		font-size: 8.5rem;
+	}
+}
+
+.ore {
+	display: flex;
+	gap: 0.25rem;
+	overflow-x: auto;
+	padding-top: 0.75rem;
+	border-top: 1px solid rgba(255, 255, 255, 0.12);
+	/* lo scorrimento resta, sparisce solo la barra grigia che taglia
+	   la card in due. La prima riga e' lo standard, la regola sotto
+	   serve a Chrome e Safari che non lo seguono ancora */
+	scrollbar-width: none;
+}
+
+.ore::-webkit-scrollbar {
+	display: none;
+}
+
+.ora {
+	flex: 1 0 3.3rem;
+	text-align: center;
+}
+
+.ora .q {
+	font-size: 0.85rem;
+	font-weight: 600;
+	color: rgba(255, 255, 255, 0.85);
+}
+
+.ora svg {
+	display: block;
+	margin: 0.45rem auto 0.1rem;
+}
+
+.ora .pop {
+	display: block;
+	line-height: 1.5;
+	min-height: 1.5em;
+	font-size: 0.72rem;
+	font-weight: 600;
+	color: #6fc5f2;
+}
+
+.ora .t {
+	display: block;
+	margin-top: 0.3rem;
+	font-size: 1.1rem;
+	font-weight: 500;
+}
+
+.giorni {
+	border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.giorno-riga {
+	display: grid;
+	grid-template-columns: 2.9rem 2.6rem 2.1rem 1fr 2.3rem;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.52rem 0;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.giorno-riga:last-child {
+	border-bottom: none;
+}
+
+.giorno-riga .g {
+	font-size: 1.02rem;
+	font-weight: 500;
+}
+
+.giorno-riga .ic {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}
+
+.giorno-riga .ic span {
+	font-size: 0.68rem;
+	font-weight: 600;
+	line-height: 1.3;
+	color: #6fc5f2;
+}
+
+.giorno-riga .min,
+.giorno-riga .max {
+	text-align: right;
+	font-size: 1.02rem;
+}
+
+.giorno-riga .min {
+	color: rgba(255, 255, 255, 0.52);
+}
+
+.pista {
+	position: relative;
+	height: 0.5rem;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.14);
+}
+
+.pista .fino-max {
+	position: absolute;
+	left: 0;
+	top: 0;
+	bottom: 0;
+	border-radius: 999px;
+	background: linear-gradient(90deg, #3fa3e8, #5ec8c0 55%, #8ed479);
+}
+
+.pista .segno-min {
+	position: absolute;
+	top: -0.18rem;
+	bottom: -0.18rem;
+	width: 2px;
+	margin-left: -1px;
+	border-radius: 1px;
+	background: #fff;
+	box-shadow: 0 0 0 1px rgba(10, 16, 36, 0.45);
+}
+
+.scala-gradi {
+	display: flex;
+	justify-content: space-between;
+	padding-top: 0.45rem;
+	font-size: 0.68rem;
+	color: rgba(255, 255, 255, 0.42);
+}
+
+.dato {
+	margin: 0;
+	font-size: 2.1rem;
+	font-weight: 300;
+	line-height: 1.1;
+}
+
+.dato-sotto {
+	margin: 0.5rem 0 0;
+	font-size: 0.86rem;
+	line-height: 1.4;
+	color: rgba(255, 255, 255, 0.74);
+}
+
+/* la colonna delle card: lo spazio lo mette il genitore una volta sola,
+   invece che ogni card col proprio margine */
+.pila {
+	display: flex;
+	flex-direction: column;
+	gap: 0.7rem;
+}
+
+/* le card dei dati, due per riga. Niente Row/Col qui: le grondaie di
+   Bootstrap usano margini negativi che sfondano il gap della pila */
+.griglia-dati {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0.7rem;
+}

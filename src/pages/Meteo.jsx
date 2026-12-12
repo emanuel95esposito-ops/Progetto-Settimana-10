@@ -1,6 +1,13 @@
 import { Alert, Spinner } from 'react-bootstrap';
 import { useParams } from 'react-router';
 import { useMeteo } from '../hooks/useMeteo.js';
+import Sfondo from '../components/Sfondo.jsx';
+import { eNotte, famigliaCielo } from '../data/sfondo.js';
+import Testata from '../components/Testata.jsx';
+import { perGiorno } from '../data/giorni.js';
+import ProssimeOre from '../components/ProssimeOre.jsx';
+import Giorni from '../components/Giorni.jsx';
+import Dettagli from '../components/Dettagli.jsx';
 
 const Meteo = () => {
 	// il :citta dell'indirizzo. useParams decodifica da solo %20 e accenti
@@ -18,7 +25,9 @@ const Meteo = () => {
 
 	// guasto vero: rete giu', chiave scaduta, API che risponde male
 	if (errore) {
-		return <Alert variant='danger'>Non riesco a caricare il meteo: {errore}</Alert>;
+		return (
+			<Alert variant='danger'>Non riesco a caricare il meteo: {errore}</Alert>
+		);
 	}
 
 	// la richiesta e' andata a buon fine ma la citta' non esiste. Non e' un
@@ -35,15 +44,16 @@ const Meteo = () => {
 		);
 	}
 
-	const { luogo, attuale } = dati;
+	const { luogo, attuale, previsioni } = dati;
+	const giorni = perGiorno(previsioni);
 
 	return (
-		<section>
-			<h1 className='h3'>
-				{luogo.nome}, {luogo.paese}
-			</h1>
-			<p className='display-1 mb-0'>{Math.round(attuale.main.temp)}°</p>
-			<p className='text-capitalize fs-5'>{attuale.weather[0].description}</p>
+		<section className='pila'>
+			<Sfondo famiglia={famigliaCielo(attuale)} notte={eNotte(attuale)} />
+			<Testata luogo={luogo} attuale={attuale} oggi={giorni[0]} />
+			<ProssimeOre attuale={attuale} previsioni={previsioni} />
+			<Giorni giorni={giorni} />
+			<Dettagli attuale={attuale} previsioni={previsioni} />
 		</section>
 	);
 };
