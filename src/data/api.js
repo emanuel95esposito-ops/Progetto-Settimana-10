@@ -39,3 +39,28 @@ export const caricaMeteo = async (nome, signal) => {
 		previsioni,
 	};
 };
+
+// per l'elenco serve poco: nome, icona e temperatura. Le previsioni qui
+// non si chiedono, sarebbero una chiamata sprecata per ogni citta'
+export const caricaSintesi = async (nome, signal) => {
+	const luoghi = await chiedi(urlGeo(nome), signal);
+
+	if (luoghi.length === 0) {
+		return { trovata: false, cercata: nome };
+	}
+
+	const { lat, lon, name, country, local_names: nomiLocali } = luoghi[0];
+	const attuale = await chiedi(urlMeteo(lat, lon), signal);
+
+	return {
+		trovata: true,
+		cercata: nome,
+		luogo: { nome: nomiLocali?.it ?? name, paese: country },
+		attuale,
+	};
+};
+
+// le citta' non dipendono l'una dall'altra: partono tutte insieme invece
+// che in fila, cosi' l'attesa e' quella della piu' lenta, non la somma
+export const caricaElenco = (nomi, signal) =>
+	Promise.all(nomi.map((nome) => caricaSintesi(nome, signal)));
