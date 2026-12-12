@@ -1,7 +1,7 @@
 // /forecast risponde con 40 punti da tre ore l'uno, in fila. Qui si
 // raggruppano per data, cosi' si possono chiedere gli estremi veri di una
 // giornata, che /weather da solo non sa dare
-export const perGiorno = (previsioni) => {
+export const perGiorno = (previsioni, attuale) => {
 	const giorni = new Map();
 
 	for (const punto of previsioni.list) {
@@ -14,7 +14,7 @@ export const perGiorno = (previsioni) => {
 		giorni.get(data).push(punto);
 	}
 
-	return (
+	const elenco = (
 		[...giorni.entries()]
 			// l'ultimo giorno del forecast e' troncato: con uno o due punti
 			// minimo e massimo coincidono e la barra non dice niente
@@ -33,6 +33,23 @@ export const perGiorno = (previsioni) => {
 				icona: punti[Math.floor(punti.length / 2)].weather[0].icon,
 			}))
 	);
+
+	// il forecast parte dalla prossima fascia di tre ore, quindi la
+	// rilevazione di adesso non sta in nessun gruppo. Senza di lei la
+	// massima di oggi copre solo le ore che restano, e nel pomeriggio
+	// puo' risultare piu' bassa della temperatura in corso: in testata
+	// si leggerebbe 11 gradi e subito sotto MAX 10
+	const dataDiAdesso = new Date(attuale.dt * 1000).toISOString().slice(0, 10);
+	const oggi = elenco.find((giorno) => giorno.data === dataDiAdesso);
+
+	// il confronto e' sulla data UTC e non sull'indice: a cavallo della
+	// mezzanotte il primo gruppo del forecast puo' essere gia' domani
+	if (oggi) {
+		oggi.min = Math.min(oggi.min, attuale.main.temp);
+		oggi.max = Math.max(oggi.max, attuale.main.temp);
+	}
+
+	return elenco;
 };
 
 // '2026-12-13' -> 'Sab'. Si parte da mezzogiorno e non da mezzanotte,

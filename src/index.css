@@ -180,6 +180,16 @@ a.card:hover {
 	text-shadow: 0 2px 18px rgba(0, 0, 0, 0.3);
 }
 
+/* il cerchietto dei gradi sporge a destra e sbilancia il blocco: il
+   paragrafo e' centrato, ma a essere centrate sono le cifre PIU' il
+   simbolo, cosi' le cifre finiscono spostate a sinistra rispetto al nome
+   della citta' e alla riga degli estremi. Il margine negativo vale quanto
+   il glifo avanza (0,386 em misurati, meno 0,04 di letter-spacing): lo
+   toglie dal conto, e a essere centrate restano le cifre */
+.testata .simbolo-gradi {
+	margin-right: -0.346em;
+}
+
 .testata .cond {
 	margin: 0;
 	font-size: 1.3rem;

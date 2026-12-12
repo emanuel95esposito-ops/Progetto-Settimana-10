@@ -46,7 +46,7 @@ const Meteo = () => {
 	}
 
 	const { luogo, attuale, previsioni } = dati;
-	const giorni = perGiorno(previsioni);
+	const giorni = perGiorno(previsioni, attuale);
 
 	return (
 		<section className='pila'>
