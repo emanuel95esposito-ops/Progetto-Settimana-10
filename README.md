@@ -5,9 +5,6 @@ Progetto settimanale della Settimana 10 del percorso Front-End EPICODE.
 App in React per cercare una città e consultare il meteo attuale e dei
 prossimi giorni, con i dati di [OpenWeather](https://openweathermap.org/api).
 
-> **Lavori in corso.** La sezione [Stato](#stato) dice cosa è in piedi e cosa
-> manca.
-
 ## Richieste della traccia
 
 - Campo di ricerca: la ricerca parte all'invio, non a ogni tasto
@@ -35,10 +32,10 @@ tutte le rotte.
 
 - React 19 con Vite 8
 - react-router 8 per le rotte
-- React Bootstrap 2 per l'interfaccia
-- Recharts per il grafico
-- react-icons per le icone
+- React Bootstrap 2 e Bootstrap 5.3 (tema scuro)
+- react-icons per le icone meteo
 - oxlint e Prettier
+- Recharts: installato, non ancora usato — serve al grafico, che manca
 
 ## Configurazione
 
@@ -79,17 +76,40 @@ Tre chiamate per città:
 
 La seconda e la terza partono insieme, perché non dipendono l'una dall'altra.
 
+Le previsioni arrivano come quaranta punti in fila, uno ogni tre ore.
+`src/data/giorni.js` li raggruppa per data: serve perché il massimo e il
+minimo di giornata **non** stanno in `/weather` — lì `temp_min` e `temp_max`
+sono la dispersione fra le stazioni in quel momento, non gli estremi del
+giorno.
+
+Gli orari dell'API sono secondi UTC. L'ora locale di una città si ottiene
+sommando l'offset del suo fuso e leggendo poi l'ora in UTC: usare l'orologio
+del computer darebbe l'ora di chi guarda, non quella del posto.
+
 ## Stato
+
+Le cinque richieste della traccia sono soddisfatte, e provate nel browser.
 
 Fatto:
 
-- repo, impianto Vite, dipendenze
-- strato dati: indirizzi dell'API, caricamento in una sola funzione, città
-  preferite statiche
-- quattro rotte con cornice e pagine segnaposto
+- strato dati: indirizzi dell'API, caricamento, città preferite statiche
+- due hook: `useMeteo` per una città, `usePreferite` per l'elenco
+- quattro rotte con cornice, ricerca al submit, preferiti
+- avviso «città non trovata» e pagina non trovata, che sono cose diverse
+- sfondo che cambia con la condizione e con giorno o notte, in dieci varianti
+- testata, prossime ore, previsione a cinque giorni con le barre
+- quattro card di dettaglio: percepita, umidità, visibilità, precipitazioni
 
 Da fare:
 
-- hook di caricamento, pagine vere e componenti dei dati
-- avviso «città non trovata» e pagina non trovata definitiva
-- grafico, stile e responsive
+- card vento, alba e pressione
+- qualità dell'aria, che richiede una quarta chiamata all'API
+- il grafico con Recharts
+- impianti distinti per tablet e desktop: ora il layout è quello stretto
+
+Approssimazioni note:
+
+- il punto di rugiada viene dalle previsioni, non dal meteo di adesso:
+  `/weather` non lo fornisce
+- i giorni sono raggruppati per data UTC, quindi per le città molto a est o
+  a ovest qualche rilevazione può finire nel giorno accanto
