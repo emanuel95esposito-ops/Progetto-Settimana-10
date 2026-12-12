@@ -1,4 +1,10 @@
-import { urlAria, urlGeo, urlMeteo, urlPrevisioni } from './config.js';
+import {
+	urlAria,
+	urlGeo,
+	urlMeteo,
+	urlPrevisioni,
+	urlReverse,
+} from './config.js';
 
 // un solo punto in cui si parla con la rete: controlla la risposta e
 // restituisce il JSON, cosi' le funzioni sotto non ripetono mai questi righi
@@ -10,7 +16,22 @@ const chiedi = async (indirizzo, signal) => {
 	return risposta.json();
 };
 
-// tutto il meteo di una citta' in un colpo solo.
+// la parte comune alle due porte d'ingresso: una volta note le coordinate
+// e il nome del posto, il caricamento e' identico. Sta qui per non averlo
+// scritto due volte, dove le due copie col tempo divergono
+const caricaDalleCoordinate = async (lat, lon, luogo, signal) => {
+	// le tre chiamate non dipendono l'una dall'altra: Promise.all le fa
+	// partire insieme invece di aspettare la prima per cominciare la seconda
+	const [attuale, previsioni, aria] = await Promise.all([
+		chiedi(urlMeteo(lat, lon), signal),
+		chiedi(urlPrevisioni(lat, lon), signal),
+		chiedi(urlAria(lat, lon), signal),
+	]);
+
+	return { trovata: true, luogo, attuale, previsioni, aria };
+};
+
+// tutto il meteo di una citta' cercata per nome.
 // Quattro chiamate: prima le coordinate, poi in parallelo adesso,
 // previsioni e aria
 export const caricaMeteo = async (nome, signal) => {
@@ -24,23 +45,35 @@ export const caricaMeteo = async (nome, signal) => {
 
 	const { lat, lon, name, country, local_names: nomiLocali } = luoghi[0];
 
-	// le tre chiamate non dipendono l'una dall'altra: Promise.all le fa
-	// partire insieme invece di aspettare la prima per cominciare la seconda
-	const [attuale, previsioni, aria] = await Promise.all([
-		chiedi(urlMeteo(lat, lon), signal),
-		chiedi(urlPrevisioni(lat, lon), signal),
-		chiedi(urlAria(lat, lon), signal),
-	]);
+	// la geocodifica risponde col nome inglese ('Naples'): se c'e' la
+	// versione italiana in local_names si preferisce quella
+	return caricaDalleCoordinate(
+		lat,
+		lon,
+		{ nome: nomiLocali?.it ?? name, paese: country },
+		signal,
+	);
+};
 
-	return {
-		trovata: true,
-		// la geocodifica risponde col nome inglese ('Naples'): se c'e' la
-		// versione italiana in local_names si preferisce quella
-		luogo: { nome: nomiLocali?.it ?? name, paese: country },
-		attuale,
-		previsioni,
-        aria,
-	};
+// lo stesso, ma partendo dalle coordinate che da' il browser. Il nome del
+// posto si chiede alla geocodifica inversa; il meteo invece usa le
+// coordinate vere, non il centro del comune che e' venuto fuori
+export const caricaMeteoQui = async (lat, lon, signal) => {
+	const luoghi = await chiedi(urlReverse(lat, lon), signal);
+
+	// in mezzo al mare o ai poli la geocodifica inversa non trova niente
+	if (luoghi.length === 0) {
+		return { trovata: false };
+	}
+
+	const { name, country, local_names: nomiLocali } = luoghi[0];
+
+	return caricaDalleCoordinate(
+		lat,
+		lon,
+		{ nome: nomiLocali?.it ?? name, paese: country },
+		signal,
+	);
 };
 
 // per l'elenco serve poco: nome, icona e temperatura. Le previsioni qui

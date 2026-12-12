@@ -23,4 +23,10 @@ export const urlPrevisioni = (lat, lon) =>
 
 // la qualità dell'aria. Niente units né lang: risponde solo con numeri,
 // non c'è nessun testo da tradurre e nessuna unità da scegliere
-export const urlAria = (lat, lon) => url('/data/2.5/air_pollution', { lat, lon });
+export const urlAria = (lat, lon) =>
+	url('/data/2.5/air_pollution', { lat, lon });
+
+// coordinate -> nome del posto. E' l'inverso di urlGeo e risponde con la
+// stessa forma, un elenco: con limit=1 al massimo un elemento
+export const urlReverse = (lat, lon) =>
+	url('/geo/1.0/reverse', { lat, lon, limit: 1 });
