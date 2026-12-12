@@ -454,3 +454,92 @@ a.card:hover {
 	height: auto;
 	margin-top: 0.6rem;
 }
+
+/* ResponsiveContainer non ha misure proprie: le chiede al genitore. Senza
+   un'altezza qui il genitore aspetterebbe il grafico e il grafico il
+   genitore, e il risultato sarebbe alto zero. La larghezza invece arriva
+   da sola, perche' il div e' di blocco e prende tutta la card */
+.grafico {
+	height: 190px;
+	margin-top: 0.2rem;
+}
+
+/* la superficie del grafico e' l'elemento che prende il fuoco: Recharts le
+   mette tabIndex 0, e con le frecce si sposta il riquadro da un punto al
+   successivo. Senza un contorno visibile non si capisce dove si e' arrivati */
+.grafico .recharts-surface:focus-visible {
+	outline: 2px solid rgba(255, 255, 255, 0.6);
+	outline-offset: 2px;
+	border-radius: 0.6rem;
+}
+
+/* i due estremi della giornata stanno nella nota, non dentro l'SVG: cosi'
+   cadono sulla stessa riga della nota delle card accanto, perche' sono
+   quello stesso elemento e non un allineamento indovinato */
+.estremi-sole {
+	display: flex;
+	justify-content: space-between;
+	/* spazio solo fra le colonne. Quando le due coppie vanno a capo,
+	   un gap anche fra le righe renderebbe questa nota piu' alta di
+	   quella della card accanto, e le due smetterebbero di allinearsi */
+	gap: 0 0.4rem;
+	flex-wrap: wrap;
+}
+
+/* stessa coppia della tabella del vento: etichetta spenta, valore acceso */
+.estremi-sole strong {
+	font-weight: 500;
+	color: rgba(255, 255, 255, 0.92);
+	white-space: nowrap;
+}
+
+/* ogni coppia resta intera: senza questo, sotto i 400 px gli elementi flex
+   si stringono e la parola finisce a capo staccata dalla sua ora */
+.estremi-sole > span {
+	white-space: nowrap;
+}
+
+/* l'involucro delle previsioni: su telefono non si nota, perche' ripete la
+   stessa colonna con lo stesso spazio della pila che lo contiene. Da tablet
+   in su diventa una cella sola della griglia */
+.blocco-previsioni {
+	display: flex;
+	flex-direction: column;
+	gap: 0.7rem;
+}
+
+/* da tablet in su la pagina si sdoppia, come l'app di Apple su iPad: la
+   testata a tutta larghezza, sotto le card dei dati a sinistra e le
+   previsioni a destra. Lo sfondo non prende nessuna cella: e' position
+   fixed, quindi non e' un elemento della griglia */
+@media (min-width: 48rem) {
+	.pila {
+		display: grid;
+		/* minmax(0, 1fr) e non 1fr: una colonna 1fr non scende mai sotto il
+		   contenuto piu' largo che ha dentro, e la fila delle ore la
+		   sfonderebbe. E' la stessa ragione per cui .griglia-dati lo usa */
+		/* la destra piu' larga della sinistra: con due colonne uguali la
+		   pista delle barre scende a 135 px, meno che su telefono */
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+		align-items: start;
+	}
+
+	/* riga e colonna sono scritte a mano tutte e tre. Lasciando scegliere
+	   alla griglia, i dati finirebbero sotto le previsioni invece che
+	   accanto: il collocamento automatico non torna indietro di una
+	   colonna senza prima scendere di una riga */
+	.pila > .testata {
+		grid-column: 1 / -1;
+		grid-row: 1;
+	}
+
+	.pila > .griglia-dati {
+		grid-column: 1;
+		grid-row: 2;
+	}
+
+	.pila > .blocco-previsioni {
+		grid-column: 2;
+		grid-row: 2;
+	}
+}

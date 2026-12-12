@@ -33,7 +33,7 @@ const Pressione = ({ attuale }) => {
 
 	return (
 		<CardDato titolo='Pressione' nota={notaPressione(hPa)}>
-			<svg className='arco' viewBox='0 0 160 104' role='img'>
+			<svg className='arco' viewBox='28 12 104 100' role='img'>
 				<title>{`Pressione ${hPa} hPa`}</title>
 
 				{/* l'arco intero, spento: fa da binario */}

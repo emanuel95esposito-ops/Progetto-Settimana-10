@@ -37,11 +37,14 @@ export const perGiorno = (previsioni) => {
 
 // '2026-12-13' -> 'Sab'. Si parte da mezzogiorno e non da mezzanotte,
 // altrimenti il fuso puo' spostare la data al giorno prima
-export const etichettaGiorno = (data, indice) => {
-	if (indice === 0) return 'Oggi';
-
+export const nomeGiorno = (data) => {
 	const quando = new Date(`${data}T12:00:00`);
 	const nome = quando.toLocaleDateString('it-IT', { weekday: 'short' });
 
 	return nome.charAt(0).toUpperCase() + nome.slice(1);
 };
+
+// nel blocco dei cinque giorni la prima riga porta 'Oggi' invece del nome;
+// il grafico invece vuole il nome sempre, e chiama nomeGiorno direttamente
+export const etichettaGiorno = (data, indice) =>
+	indice === 0 ? 'Oggi' : nomeGiorno(data);
