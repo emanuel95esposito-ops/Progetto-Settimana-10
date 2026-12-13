@@ -6,7 +6,7 @@ import { Link } from 'react-router';
 const CardCitta = ({ voce }) => {
 	if (!voce.trovata) {
 		return (
-			<Card className='h-100 border-warning'>
+			<Card className='card-citta h-100 border-warning'>
 				<Card.Body>
 					<Card.Title className='h6 mb-1'>{voce.cercata}</Card.Title>
 					<Card.Subtitle className='small text-secondary'>
@@ -23,7 +23,7 @@ const CardCitta = ({ voce }) => {
 		<Card
 			as={Link}
 			to={`/meteo/${voce.cercata.toLowerCase()}`}
-			className='h-100 text-reset text-decoration-none'
+			className='card-citta h-100 text-reset text-decoration-none'
 		>
 			<Card.Body className='d-flex justify-content-between align-items-center'>
 				<div>
@@ -32,7 +32,7 @@ const CardCitta = ({ voce }) => {
 						{attuale.weather[0].description}
 					</Card.Subtitle>
 				</div>
-				<span className='fs-2'>{Math.round(attuale.main.temp)}°</span>
+				<span className='gradi-citta'>{Math.round(attuale.main.temp)}°</span>
 			</Card.Body>
 		</Card>
 	);

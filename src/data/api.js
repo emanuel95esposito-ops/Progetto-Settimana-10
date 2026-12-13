@@ -76,6 +76,15 @@ export const caricaMeteoQui = async (lat, lon, signal) => {
 	);
 };
 
+// solo la geocodifica, senza il meteo: serve a sapere se una citta' esiste
+// prima di metterla nell'elenco. Senza questo controllo un errore di
+// battitura resterebbe salvato nel browser, e ogni apertura dell'app
+// ripagherebbe questa stessa chiamata per riscoprire che non esiste
+export const esisteCitta = async (nome, signal) => {
+	const luoghi = await chiedi(urlGeo(nome), signal);
+	return luoghi.length > 0;
+};
+
 // per l'elenco serve poco: nome, icona e temperatura. Le previsioni qui
 // non si chiedono, sarebbero una chiamata sprecata per ogni citta'
 export const caricaSintesi = async (nome, signal) => {

@@ -1,3 +1,5 @@
+import BottonePreferita from './BottonePreferita.jsx';
+
 // luogo, temperatura grande, condizione, estremi. Gli estremi arrivano
 // gia' calcolati dalla pagina: qui dentro non si fa aritmetica sui dati
 const Testata = ({ luogo, attuale, oggi }) => (
@@ -11,6 +13,7 @@ const Testata = ({ luogo, attuale, oggi }) => (
 		<p className='estremi'>
 			MIN: {Math.round(oggi.min)}° MAX: {Math.round(oggi.max)}°
 		</p>
+		<BottonePreferita nome={luogo.nome} />
 	</div>
 );
 
