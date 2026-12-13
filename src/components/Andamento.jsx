@@ -42,7 +42,7 @@ const Andamento = ({ previsioni }) => {
 	}
 
 	return (
-		<Card>
+		<Card className='card-andamento'>
 			<Card.Body>
 				<p className='titolo-card'>Andamento della temperatura</p>
 

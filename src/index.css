@@ -19,20 +19,63 @@ body {
 	background-attachment: fixed;
 }
 
+/* il footer resta in fondo anche sulle pagine corte: la colonna e' alta
+   almeno quanto lo schermo e il contenuto si prende l'avanzo, invece di
+   lasciare il footer a meta' pagina con il cielo sotto */
+#root {
+	display: flex;
+	flex-direction: column;
+	min-height: 100vh;
+}
+
+#root > main {
+	flex: 1 0 auto;
+}
+
+.pie {
+	padding: 1.5rem 0 1.8rem;
+	border-top: 1px solid rgba(255, 255, 255, 0.08);
+	font-size: 0.85rem;
+	color: var(--bs-secondary-color);
+	text-align: center;
+
+	& a {
+		color: inherit;
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+
+	& a:hover, & a:focus-visible {
+		color: #fff;
+	}
+
+}
+
+/* il testo secondario di Bootstrap in tema scuro e' #dee2e6bf, cioe'
+   opaco al 75%. Sul vetro delle card scendeva sotto 4,5 di contrasto su
+   undici cieli su dodici, notturni compresi: non era un problema di
+   colore del cielo ma di quanto e' spento quel grigio. Al 90% resta
+   distinguibile dal testo principale e si legge dappertutto */
+[data-bs-theme='dark'] {
+	--bs-secondary-color: rgba(222, 226, 230, 0.9);
+}
+
 /* lo sfondo sta dietro a tutto e non scorre con la pagina */
 .cielo {
 	position: fixed;
 	inset: 0;
 	z-index: -1;
+	/* le nuvole escono dai due lati mentre derivano: senza questo
+	   potrebbero allargare la pagina e far comparire la barra in basso */
+	overflow: hidden;
 }
 
 .cielo--sereno {
 	background: linear-gradient(
 		180deg,
-		#1663bd 0%,
-		#2e82d6 40%,
-		#68aae4 72%,
-		#a8cfee 100%
+		#2c7be0 0%,
+		#4a96ea 52%,
+		#6ab6f6 100%
 	);
 }
 
@@ -49,10 +92,9 @@ body {
 .cielo--nuvoloso {
 	background: linear-gradient(
 		180deg,
-		#5b7a99 0%,
-		#7793ad 38%,
-		#9ab0c4 72%,
-		#c2d0dc 100%
+		#6b7c90 0%,
+		#8492a4 52%,
+		#9aa8b8 100%
 	);
 }
 
@@ -69,10 +111,9 @@ body {
 .cielo--pioggia {
 	background: linear-gradient(
 		180deg,
-		#59646f 0%,
-		#6e7883 34%,
-		#7e8794 66%,
-		#8d95a1 100%
+		#4e5d6e 0%,
+		#3d4a5a 52%,
+		#2e3946 100%
 	);
 }
 
@@ -89,20 +130,18 @@ body {
 .cielo--temporale {
 	background: linear-gradient(
 		180deg,
-		#1d2130 0%,
-		#2b3043 38%,
-		#3a4058 70%,
-		#4a5170 100%
+		#262b40 0%,
+		#373c53 52%,
+		#474c66 100%
 	);
 }
 
 .cielo--neve {
 	background: linear-gradient(
 		180deg,
-		#7e8fa3 0%,
-		#9aa9ba 38%,
-		#b7c3d0 72%,
-		#d8dfe6 100%
+		#6f8197 0%,
+		#8f9eb2 52%,
+		#afbdcc 100%
 	);
 }
 
@@ -119,11 +158,234 @@ body {
 .cielo--nebbia {
 	background: linear-gradient(
 		180deg,
-		#7c838b 0%,
-		#8e949b 38%,
-		#a2a7ad 72%,
-		#b8bcc1 100%
+		#6e757c 0%,
+		#848b93 52%,
+		#9ba2a9 100%
 	);
+}
+
+/* il sole o la luna: un alone sfocato in alto a destra, non un disco.
+   Un bordo netto su una sfumatura piatta sembrerebbe un adesivo */
+.astro {
+	position: absolute;
+	top: -7rem;
+	right: 6%;
+	width: 24rem;
+	height: 24rem;
+	border-radius: 50%;
+	filter: blur(28px);
+}
+
+/* l'alone sta sotto il velo scuro dei cieli chiari, che lo smorza di
+   circa la meta': per questo i valori sono piu' alti di quanto
+   sembrerebbe servire guardando il solo colore */
+.astro--sole {
+	background: radial-gradient(
+		closest-side,
+		rgba(255, 232, 176, 0.95),
+		rgba(255, 196, 110, 0.35) 55%,
+		rgba(255, 180, 90, 0)
+	);
+}
+
+.astro--luna {
+	background: radial-gradient(
+		closest-side,
+		rgba(214, 226, 255, 0.5),
+		rgba(150, 174, 238, 0.18) 55%,
+		rgba(120, 146, 220, 0)
+	);
+}
+
+/* sotto la pioggia, la neve o il temporale il sole non si vede: resta
+   un chiarore appena accennato da dove viene la luce, non un alone.
+   Lo stesso vale per la luna dietro alle nuvole */
+.cielo--pioggia .astro,
+.cielo--temporale .astro,
+.cielo--neve .astro,
+.cielo--nebbia .astro {
+	opacity: 0.22;
+}
+
+/* banchi di nuvole: macchie sfocate che attraversano lo schermo. Fino a
+   tre, a velocita' e quote diverse, perche' non si veda il ciclo. Quante
+   siano lo decide il codice 801-804: 801 ne ha una, 804 tutte e tre */
+.nuvola {
+	position: absolute;
+	border-radius: 50%;
+	background: radial-gradient(
+		closest-side,
+		rgba(255, 255, 255, 0.2),
+		rgba(255, 255, 255, 0)
+	);
+	filter: blur(16px);
+	animation: deriva linear infinite;
+}
+
+.nuvola--1 {
+	top: 6%;
+	width: 34rem;
+	height: 11rem;
+	animation-duration: 90s;
+}
+
+.nuvola--2 {
+	top: 26%;
+	width: 48rem;
+	height: 14rem;
+	opacity: 0.75;
+	animation-duration: 140s;
+	animation-delay: -40s;
+}
+
+.nuvola--3 {
+	top: 48%;
+	width: 26rem;
+	height: 8rem;
+	opacity: 0.55;
+	animation-duration: 70s;
+	animation-delay: -25s;
+}
+
+/* parte fuori a sinistra e esce fuori a destra: cosi' non si vede ne'
+   comparire ne' sparire */
+@keyframes deriva {
+	from {
+		transform: translateX(-50vw);
+	}
+	to {
+		transform: translateX(150vw);
+	}
+}
+
+/* pioggia, neve, stelle e lampi stanno tutti in questo unico canvas.
+   Sta sopra le nuvole e sotto il contenuto, come il resto del cielo */
+.particelle {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+
+/* chi ha chiesto al sistema di ridurre le animazioni vede lo stesso
+   cielo, fermo: gli strati restano, si fermano soltanto. Il canvas fa
+   lo stesso per conto suo, disegnando un fotogramma e basta */
+@media (prefers-reduced-motion: reduce) {
+	.nuvola {
+		animation: none;
+	}
+}
+
+/* La testata - temperatura, condizione, MIN/MAX - sta sul cielo nudo,
+   fuori da ogni card, e li' nessuna tinta puo' aiutarla. Misurata sui
+   quattro cieli chiari del giorno dava 3,05-3,73 contro i 4,5 richiesti:
+   quel testo e' 20,8 px di peso 500, che non conta come testo grande.
+   Invece del velo su tutto, un alone scuro ellittico dietro alla sola
+   colonna centrale: protegge le righe e lascia in pace il resto del
+   cielo, sole compreso, che sta fuori a destra */
+.cielo--sereno:not(.cielo--notte)::after,
+.cielo--nuvoloso:not(.cielo--notte)::after,
+.cielo--neve:not(.cielo--notte)::after,
+.cielo--nebbia:not(.cielo--notte)::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: radial-gradient(
+		ellipse 36rem 27rem at 50% 14%,
+		rgba(6, 10, 22, 0.46) 0%,
+		rgba(6, 10, 22, 0.3) 46%,
+		rgba(6, 10, 22, 0) 88%
+	);
+}
+
+/* le particelle stanno sopra l'alone: la neve che cade davanti alla
+   testata non deve spegnersi proprio li' */
+.particelle {
+	z-index: 1;
+}
+
+/* Prima qui c'era un velo scuro steso su tutto il cielo, per tenere il
+   testo leggibile sulle sfumature chiare del giorno. Risolveva il
+   contrasto ma spegneva il cielo: l'alone del sole spariva sotto, e si
+   era dovuto portarlo a 0,95 per vederlo ancora.
+   Adesso il buio sta solo dove serve, cioe' dietro al testo: ogni cielo
+   porta la sua tinta per le card. La sfumatura resta viva.
+   Le sfumature del giorno sono state riportate piu' scure in fondo
+   apposta: prima la neve arrivava a #d8dfe6, quasi bianco, e nessuna
+   tinta sulle card avrebbe salvato il testo che sta fuori da esse.
+   La specifica stende la tinta al 55% su .ultraThinMaterial di iOS, che
+   copre molto piu' di un backdrop-filter nel browser: misurati, quei
+   valori davano 2,9 di contrasto sui cieli chiari. Qui i quattro cieli
+   chiari del giorno hanno tinte piu' scure e opache; gli altri otto,
+   che partono gia' scuri, restano al 55% e mantengono il vetro */
+[data-cielo] .card {
+	--bs-card-bg: var(--tinta-card);
+}
+
+[data-cielo='sereno'] {
+	--tinta-card: rgba(16, 41, 74, 0.72);
+}
+
+[data-cielo='sereno-notte'] {
+	--tinta-card: rgba(16, 28, 60, 0.55);
+}
+
+[data-cielo='nuvoloso'] {
+	--tinta-card: rgba(32, 40, 50, 0.72);
+}
+
+[data-cielo='nuvoloso-notte'] {
+	--tinta-card: rgba(24, 35, 60, 0.55);
+}
+
+[data-cielo='pioggia'] {
+	--tinta-card: rgba(31, 40, 51, 0.55);
+}
+
+[data-cielo='pioggia-notte'] {
+	--tinta-card: rgba(20, 26, 35, 0.55);
+}
+
+[data-cielo='temporale'],
+[data-cielo='temporale-notte'] {
+	--tinta-card: rgba(28, 31, 46, 0.55);
+}
+
+[data-cielo='neve'] {
+	--tinta-card: rgba(34, 43, 56, 0.72);
+}
+
+[data-cielo='neve-notte'] {
+	--tinta-card: rgba(27, 36, 54, 0.55);
+}
+
+[data-cielo='nebbia'] {
+	--tinta-card: rgba(34, 38, 43, 0.72);
+}
+
+[data-cielo='nebbia-notte'] {
+	--tinta-card: rgba(30, 34, 40, 0.55);
+}
+
+.cielo--nebbia.cielo--notte {
+	background: linear-gradient(
+		180deg,
+		#15181d 0%,
+		#232830 40%,
+		#333841 72%,
+		#464c56 100%
+	);
+}
+
+/* il vetro: la sfocatura di cio' che sta dietro. La vogliono uguale
+   quattro elementi - le card, le due barre e il segnaposto - e la
+   coppia con il prefisso per Safari era scritta quattro volte */
+.card,
+.barra-ricerca,
+.barra-aggiungi,
+.segna-citta {
+	backdrop-filter: blur(12px);
+	-webkit-backdrop-filter: blur(12px);
 }
 
 /* le card di Bootstrap diventano vetro. Non si apre nessun componente:
@@ -133,8 +395,6 @@ body {
 	--bs-card-border-color: rgba(255, 255, 255, 0.09);
 	--bs-card-border-radius: 1.3rem;
 	--bs-card-inner-border-radius: 1.15rem;
-	backdrop-filter: blur(12px);
-	-webkit-backdrop-filter: blur(12px);
 }
 
 /* l'etichetta piccola in cima a ogni card, come nel mockup */
@@ -161,58 +421,58 @@ a.card:hover {
 .testata {
 	text-align: center;
 	padding: 1rem 0 1.8rem;
-}
 
-.testata .luogo {
-	margin: 0;
-	font-size: 2.15rem;
-	font-weight: 400;
-	letter-spacing: -0.01em;
-	text-shadow: 0 1px 12px rgba(0, 0, 0, 0.35);
-}
-
-.testata .grado {
-	margin: 0.2rem 0 0;
-	font-size: 6.5rem;
-	font-weight: 100;
-	line-height: 1.05;
-	letter-spacing: -0.04em;
-	text-shadow: 0 2px 18px rgba(0, 0, 0, 0.3);
-}
-
-/* il cerchietto dei gradi sporge a destra e sbilancia il blocco: il
-   paragrafo e' centrato, ma a essere centrate sono le cifre PIU' il
-   simbolo, cosi' le cifre finiscono spostate a sinistra rispetto al nome
-   della citta' e alla riga degli estremi. Il margine negativo vale quanto
-   il glifo avanza (0,386 em misurati, meno 0,04 di letter-spacing): lo
-   toglie dal conto, e a essere centrate restano le cifre */
-.testata .simbolo-gradi {
-	margin-right: -0.346em;
-}
-
-.testata .cond {
-	margin: 0;
-	font-size: 1.3rem;
-	color: rgba(255, 255, 255, 0.85);
-}
-
-.testata .estremi {
-	margin: 0.15rem 0 0;
-	font-size: 1.3rem;
-	font-weight: 500;
-	color: rgba(255, 255, 255, 0.85);
-}
-
-@media (min-width: 48rem) {
-	.testata .grado {
-		font-size: 7.5rem;
+	& .luogo {
+		margin: 0;
+		font-size: 2.15rem;
+		font-weight: 400;
+		letter-spacing: -0.01em;
+		text-shadow: 0 1px 12px rgba(0, 0, 0, 0.35);
 	}
-}
 
-@media (min-width: 75rem) {
-	.testata .grado {
-		font-size: 8.5rem;
+	& .grado {
+		margin: 0.2rem 0 0;
+		font-size: 6.5rem;
+		font-weight: 100;
+		line-height: 1.05;
+		letter-spacing: -0.04em;
+		text-shadow: 0 2px 18px rgba(0, 0, 0, 0.3);
+
+		/* cresce con lo schermo: le due misure stanno qui dentro invece
+		   che in due @media staccati piu' sotto, cosi' chi legge la
+		   regola vede subito tutte e tre le taglie */
+		@media (min-width: 768px) {
+			font-size: 7.5rem;
+		}
+
+		@media (min-width: 1200px) {
+			font-size: 8.5rem;
+		}
 	}
+
+	/* il cerchietto dei gradi sporge a destra e sbilancia il blocco: il
+	   paragrafo e' centrato, ma a essere centrate sono le cifre PIU' il
+	   simbolo, cosi' le cifre finiscono spostate a sinistra rispetto al nome
+	   della citta' e alla riga degli estremi. Il margine negativo vale quanto
+	   il glifo avanza (0,386 em misurati, meno 0,04 di letter-spacing): lo
+	   toglie dal conto, e a essere centrate restano le cifre */
+	& .simbolo-gradi {
+		margin-right: -0.346em;
+	}
+
+	& .cond {
+		margin: 0;
+		font-size: 1.3rem;
+		color: rgba(255, 255, 255, 0.85);
+	}
+
+	& .estremi {
+		margin: 0.15rem 0 0;
+		font-size: 1.3rem;
+		font-weight: 500;
+		color: rgba(255, 255, 255, 0.85);
+	}
+
 }
 
 .ore {
@@ -234,33 +494,34 @@ a.card:hover {
 .ora {
 	flex: 1 0 3.3rem;
 	text-align: center;
-}
 
-.ora .q {
-	font-size: 0.85rem;
-	font-weight: 600;
-	color: rgba(255, 255, 255, 0.85);
-}
+	& .q {
+		font-size: 0.85rem;
+		font-weight: 600;
+		color: rgba(255, 255, 255, 0.85);
+	}
 
-.ora svg {
-	display: block;
-	margin: 0.45rem auto 0.1rem;
-}
+	& svg {
+		display: block;
+		margin: 0.45rem auto 0.1rem;
+	}
 
-.ora .pop {
-	display: block;
-	line-height: 1.5;
-	min-height: 1.5em;
-	font-size: 0.72rem;
-	font-weight: 600;
-	color: #6fc5f2;
-}
+	& .pop {
+		display: block;
+		line-height: 1.5;
+		min-height: 1.5em;
+		font-size: 0.72rem;
+		font-weight: 600;
+		color: #6fc5f2;
+	}
 
-.ora .t {
-	display: block;
-	margin-top: 0.3rem;
-	font-size: 1.1rem;
-	font-weight: 500;
+	& .t {
+		display: block;
+		margin-top: 0.3rem;
+		font-size: 1.1rem;
+		font-weight: 500;
+	}
+
 }
 
 .giorni {
@@ -274,38 +535,38 @@ a.card:hover {
 	gap: 0.5rem;
 	padding: 0.52rem 0;
 	border-bottom: 1px solid rgba(255, 255, 255, 0.09);
-}
 
-.giorno-riga:last-child {
-	border-bottom: none;
-}
+	&:last-child {
+		border-bottom: none;
+	}
 
-.giorno-riga .g {
-	font-size: 1.02rem;
-	font-weight: 500;
-}
+	& .g {
+		font-size: 1.02rem;
+		font-weight: 500;
+	}
 
-.giorno-riga .ic {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-}
+	& .ic {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
 
-.giorno-riga .ic span {
-	font-size: 0.68rem;
-	font-weight: 600;
-	line-height: 1.3;
-	color: #6fc5f2;
-}
+	& .ic span {
+		font-size: 0.68rem;
+		font-weight: 600;
+		line-height: 1.3;
+		color: #6fc5f2;
+	}
 
-.giorno-riga .min,
-.giorno-riga .max {
-	text-align: right;
-	font-size: 1.02rem;
-}
+	& .min, & .max {
+		text-align: right;
+		font-size: 1.02rem;
+	}
 
-.giorno-riga .min {
-	color: rgba(255, 255, 255, 0.52);
+	& .min {
+		color: rgba(255, 255, 255, 0.52);
+	}
+
 }
 
 .pista {
@@ -313,26 +574,27 @@ a.card:hover {
 	height: 0.5rem;
 	border-radius: 999px;
 	background: rgba(255, 255, 255, 0.14);
-}
 
-.pista .fino-max {
-	position: absolute;
-	left: 0;
-	top: 0;
-	bottom: 0;
-	border-radius: 999px;
-	background: linear-gradient(90deg, #3fa3e8, #5ec8c0 55%, #8ed479);
-}
+	& .fino-max {
+		position: absolute;
+		left: 0;
+		top: 0;
+		bottom: 0;
+		border-radius: 999px;
+		background: linear-gradient(90deg, #3fa3e8, #5ec8c0 55%, #8ed479);
+	}
 
-.pista .segno-min {
-	position: absolute;
-	top: -0.18rem;
-	bottom: -0.18rem;
-	width: 2px;
-	margin-left: -1px;
-	border-radius: 1px;
-	background: #fff;
-	box-shadow: 0 0 0 1px rgba(10, 16, 36, 0.45);
+	& .segno-min {
+		position: absolute;
+		top: -0.18rem;
+		bottom: -0.18rem;
+		width: 2px;
+		margin-left: -1px;
+		border-radius: 1px;
+		background: #fff;
+		box-shadow: 0 0 0 1px rgba(10, 16, 36, 0.45);
+	}
+
 }
 
 .scala-gradi {
@@ -358,17 +620,18 @@ a.card:hover {
 	padding-top: 0.6rem;
 	font-size: 0.7rem;
 	color: rgba(255, 255, 255, 0.55);
-}
 
-.legenda-giorni span {
-	display: flex;
-	align-items: center;
-	gap: 0.35rem;
-}
+	& span {
+		display: flex;
+		align-items: center;
+		gap: 0.35rem;
+	}
 
-/* flex: none o i campioni si schiacciano accanto al testo */
-.legenda-giorni i {
-	flex: none;
+	/* flex: none o i campioni si schiacciano accanto al testo */
+	& i {
+		flex: none;
+	}
+
 }
 
 .campione-barra {
@@ -498,19 +761,20 @@ a.card:hover {
 	   quella della card accanto, e le due smetterebbero di allinearsi */
 	gap: 0 0.4rem;
 	flex-wrap: wrap;
-}
 
-/* stessa coppia della tabella del vento: etichetta spenta, valore acceso */
-.estremi-sole strong {
-	font-weight: 500;
-	color: rgba(255, 255, 255, 0.92);
-	white-space: nowrap;
-}
+	/* stessa coppia della tabella del vento: etichetta spenta, valore acceso */
+	& strong {
+		font-weight: 500;
+		color: rgba(255, 255, 255, 0.92);
+		white-space: nowrap;
+	}
 
-/* ogni coppia resta intera: senza questo, sotto i 400 px gli elementi flex
-   si stringono e la parola finisce a capo staccata dalla sua ora */
-.estremi-sole > span {
-	white-space: nowrap;
+	/* ogni coppia resta intera: senza questo, sotto i 400 px gli elementi flex
+	   si stringono e la parola finisce a capo staccata dalla sua ora */
+	& > span {
+		white-space: nowrap;
+	}
+
 }
 
 /* i cinque gradini dell'indice. Blocchi staccati e non una sfumatura
@@ -522,21 +786,22 @@ a.card:hover {
 	gap: 0.25rem;
 	height: 0.75rem;
 	margin-top: 0.35rem;
-}
 
-.pista-aria .gradino {
-	flex: 1;
-	height: 0.5rem;
-	border-radius: 999px;
-	opacity: 0.4;
-}
+	& .gradino {
+		flex: 1;
+		height: 0.5rem;
+		border-radius: 999px;
+		opacity: 0.4;
+	}
 
-/* il gradino corrente si distingue per altezza e pienezza, non per un
-   anello: con 4 px di spazio fra i blocchi un contorno sborderebbe
-   addosso ai vicini */
-.pista-aria .acceso {
-	height: 0.75rem;
-	opacity: 1;
+	/* il gradino corrente si distingue per altezza e pienezza, non per un
+	   anello: con 4 px di spazio fra i blocchi un contorno sborderebbe
+	   addosso ai vicini */
+	& .acceso {
+		height: 0.75rem;
+		opacity: 1;
+	}
+
 }
 
 /* gli estremi della scala, come il 950 e il 1050 sotto la pressione */
@@ -555,16 +820,17 @@ a.card:hover {
 	justify-content: space-between;
 	gap: 0 0.4rem;
 	flex-wrap: wrap;
-}
 
-.polveri strong {
-	font-weight: 500;
-	color: rgba(255, 255, 255, 0.92);
-	white-space: nowrap;
-}
+	& strong {
+		font-weight: 500;
+		color: rgba(255, 255, 255, 0.92);
+		white-space: nowrap;
+	}
 
-.polveri > span {
-	white-space: nowrap;
+	& > span {
+		white-space: nowrap;
+	}
+
 }
 
 /* l'involucro delle previsioni: su telefono non si nota, perche' ripete la
@@ -580,7 +846,7 @@ a.card:hover {
    testata a tutta larghezza, sotto le card dei dati a sinistra e le
    previsioni a destra. Lo sfondo non prende nessuna cella: e' position
    fixed, quindi non e' un elemento della griglia */
-@media (min-width: 48rem) {
+@media (min-width: 768px) {
 	.pila {
 		display: grid;
 		/* minmax(0, 1fr) e non 1fr: una colonna 1fr non scende mai sotto il
@@ -619,6 +885,76 @@ a.card:hover {
 	.pila > .blocco-previsioni {
 		grid-column: 2;
 		grid-row: 2;
+	}
+
+	/* a destra lo spazio avanzato lo prende il grafico, che cresce, invece
+	   di finire negli stacchi: li' con una previsione corta diventava un
+	   vuoto di 29 px fra le card, mentre accanto a una previsione lunga
+	   restava di 11, e le due pagine sembravano fatte male in modo diverso */
+	.pila .card-andamento {
+		flex: 1 1 auto;
+	}
+
+	.pila .card-andamento .card-body {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.pila .card-andamento .grafico {
+		flex: 1 1 auto;
+		height: auto;
+		min-height: 190px;
+	}
+
+	/* anche /citta si sdoppia, come la pagina del meteo: l'elenco a
+	   sinistra, il dettaglio della citta' scelta a destra. La destra ha una
+	   misura sua e non una frazione: e' una scheda di valori, e allargandosi
+	   lascerebbe solo spazio vuoto fra etichetta e numero */
+	.pila-citta {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 21rem);
+		/* la prima riga alta quanto la barra, la seconda si prende il resto */
+		grid-template-rows: auto 1fr;
+		column-gap: 0.7rem;
+	}
+
+	/* fin qui la barra sta sopra tutte e due le colonne */
+	.barra-riga {
+		grid-column: 1 / -1;
+		grid-row: 1;
+	}
+
+	.elenco-citta {
+		grid-column: 1;
+		grid-row: 2;
+	}
+
+	.colonna-dettaglio {
+		grid-column: 2;
+		grid-row: 2;
+	}
+
+	/* il pannello non segue l'elenco - crescerebbe senza fine - ma nemmeno
+	   si ferma dove capita: sta alto un numero intero di righe di card, cosi'
+	   il suo fondo cade sempre su un bordo di card. Qui, con una colonna
+	   sola, cinque righe: 5 x 98 di passo meno i 16 di spazio finale */
+	.colonna-dettaglio > .card {
+		align-self: start;
+		height: 29.625rem;
+	}
+
+	/* l'avanzo non si accumula in fondo come spazio morto: lo si spartisce
+	   fra le otto righe, che si allontanano di qualche pixel l'una
+	   dall'altra senza che si noti */
+	.colonna-dettaglio > .card > .card-body {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.righe-dettaglio {
+		flex: 1 1 auto;
+		display: flex;
+		flex-direction: column;
 		justify-content: space-between;
 	}
 }
@@ -630,50 +966,382 @@ a.card:hover {
 	background: rgba(84, 99, 132, 0.28);
 	border: 1px solid rgba(255, 255, 255, 0.09);
 	border-radius: 999px;
-	backdrop-filter: blur(12px);
-	-webkit-backdrop-filter: blur(12px);
 	overflow: hidden;
+
+	/* il campo sparisce dentro il gruppo: niente fondo, niente bordo, e
+	   nemmeno l'anello che Bootstrap accende al fuoco, perche' qui a
+	   illuminarsi e' tutta la barra */
+	& .form-control, & .form-control:focus {
+		padding-left: 1rem;
+		border: 0;
+		background: transparent;
+		box-shadow: none;
+		color: #fff;
+	}
+
+	& .form-control::placeholder {
+		color: rgba(255, 255, 255, 0.5);
+	}
+
+	/* la crocetta che Chrome aggiunge ai campi di ricerca e' nera su scuro:
+	   invertita si vede, e resta cliccabile */
+	& .form-control::-webkit-search-cancel-button {
+		filter: invert(1);
+		opacity: 0.5;
+		cursor: pointer;
+	}
+
+	& .lente {
+		display: flex;
+		align-items: center;
+		padding: 0 1rem 0 0.5rem;
+		border: 0;
+		background: transparent;
+		color: rgba(255, 255, 255, 0.65);
+	}
+
+	& .lente:hover {
+		color: #fff;
+	}
+
+	/* il fuoco si vede sulla barra intera, non sul pezzo che lo ha preso */
+	&:focus-within {
+		border-color: rgba(255, 255, 255, 0.3);
+		background: rgba(84, 99, 132, 0.4);
+	}
+
 }
 
-/* il campo sparisce dentro il gruppo: niente fondo, niente bordo, e
-   nemmeno l'anello che Bootstrap accende al fuoco, perche' qui a
-   illuminarsi e' tutta la barra */
-.barra-ricerca .form-control,
-.barra-ricerca .form-control:focus {
-	padding-left: 1rem;
-	border: 0;
-	background: transparent;
-	box-shadow: none;
-	color: #fff;
+/* la temperatura a misura fissa, non con la fs-2 di Bootstrap, che e'
+   calc(1.325rem + 0.9vw): cresceva con la finestra e faceva scivolare
+   l'altezza della card, quindi il passo della griglia, da 92 a 98 px fra
+   768 e 1400. Con un passo che scivola nessuna altezza fissa del pannello
+   a destra puo' cadere sul bordo di una card */
+.gradi-citta {
+	font-size: 2rem;
 }
 
-.barra-ricerca .form-control::placeholder {
-	color: rgba(255, 255, 255, 0.5);
+/* le card delle tue citta' tengono libera una corsia a destra: i comandi
+   non possono stare dentro la card, che e' tutta un collegamento, quindi
+   lo spazio glielo riserva la card invece di farsi scavalcare */
+.card-citta .card-body {
+	padding-right: 3rem;
 }
 
-/* la crocetta che Chrome aggiunge ai campi di ricerca e' nera su scuro:
-   invertita si vede, e resta cliccabile */
-.barra-ricerca .form-control::-webkit-search-cancel-button {
-	filter: invert(1);
-	opacity: 0.5;
-	cursor: pointer;
-}
-
-.barra-ricerca .lente {
+/* i comandi in mezzo all'altezza e dentro la corsia, non schiacciati in
+   un angolo sopra la temperatura */
+.comandi-citta {
+	position: absolute;
+	top: 50%;
+	right: 0.5rem;
+	transform: translateY(-50%);
 	display: flex;
 	align-items: center;
-	padding: 0 1rem 0 0.5rem;
-	border: 0;
-	background: transparent;
-	color: rgba(255, 255, 255, 0.65);
+	gap: 0.1rem;
+
+	& button {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 2rem;
+		height: 2rem;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		background: transparent;
+		color: rgba(255, 255, 255, 0.4);
+	}
+
+	& button:hover, & button:focus-visible {
+		background: rgba(255, 255, 255, 0.12);
+		color: #fff;
+	}
+
+	/* la citta' il cui dettaglio e' aperto resta accesa: altrimenti, con il
+	   pannello fermo accanto, non si capisce di chi stia parlando */
+	& .dett-citta[aria-pressed='true'] {
+		background: rgba(255, 255, 255, 0.16);
+		color: #fff;
+	}
+
 }
 
-.barra-ricerca .lente:hover {
+/* --- il pannello di destra --------------------------------------- */
+
+.testa-dettaglio {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.6rem;
+	margin-top: 0.1rem;
+}
+
+.nome-dettaglio {
+	margin: 0;
+	font-size: 1.15rem;
+	font-weight: 600;
+}
+
+.cond-dettaglio {
+	margin: 0;
+	font-size: 0.82rem;
+	color: rgba(255, 255, 255, 0.6);
+}
+
+.gradi-dettaglio {
+	font-size: 2rem;
+	font-weight: 300;
+	line-height: 1;
+}
+
+.righe-dettaglio {
+	margin: 0.9rem 0 0;
+
+	& > div {
+		display: flex;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 0.42rem 0;
+		border-top: 1px solid rgba(255, 255, 255, 0.08);
+	}
+
+	& dt {
+		font-weight: 400;
+		font-size: 0.84rem;
+		color: rgba(255, 255, 255, 0.6);
+	}
+
+	& dd {
+		margin: 0;
+		font-size: 0.84rem;
+	}
+
+}
+
+.vai-meteo {
+	display: inline-block;
+	margin-top: 0.9rem;
+	font-size: 0.84rem;
+	color: rgba(255, 255, 255, 0.72);
+	text-decoration: none;
+}
+
+.vai-meteo:hover,
+.vai-meteo:focus-visible {
 	color: #fff;
 }
 
-/* il fuoco si vede sulla barra intera, non sul pezzo che lo ha preso */
-.barra-ricerca:focus-within {
+/* il ripiego della home, quando la posizione non c'e'. Mobile first: in
+   colonna e centrato, che sul telefono e' l'unica disposizione sensata.
+   Da 768 px in su cresce solo il disegno, il resto regge com'e' */
+.pila-vuota {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+}
+
+/* react-icons disegna a 1em, quindi la misura si da' col font-size */
+.icona-vuota {
+	font-size: 3.5rem;
+	margin: 0.9rem 0 1.1rem;
+	color: rgba(255, 255, 255, 0.32);
+	@media (min-width: 768px) {
+		font-size: 4.5rem;
+	}
+}
+
+/* una riga di testo lunga quanto lo schermo e' faticosa da leggere: si
+   ferma prima e resta in mezzo */
+.invito-vuota {
+	max-width: 32rem;
+	margin-bottom: 1.6rem;
+}
+
+/* stesso vetro delle card delle tue citta' - lo da' la classe 'card' -
+   ma dentro c'e' il solo nome, quindi sta in mezzo in tutte e due le
+   direzioni. capitalize perche' i nomi salvati sono come li hai scritti,
+   e 'milano' accanto a 'Napoli' stona */
+.scheda-nome {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 3.6rem;
+	padding: 0.8rem 1rem;
+	color: #fff;
+	text-align: center;
+	text-transform: capitalize;
+	text-decoration: none;
+	transition: background-color 0.15s, border-color 0.15s;
+}
+
+.scheda-nome:hover,
+.scheda-nome:focus-visible {
+	color: #fff;
+	background: rgba(84, 99, 132, 0.45);
+	border-color: rgba(255, 255, 255, 0.22);
+}
+
+/* la barra di aggiunta sta sopra l'elenco, sempre: sotto i 768 px perche'
+   non c'e' nessuna griglia, sopra perche' il gap della griglia e' solo fra
+   le colonne e le righe non ne hanno */
+.barra-riga {
+	margin-bottom: 1.5rem;
+}
+
+/* da tablet in su i comandi della card diventano due, e la corsia si
+   allarga. Questa media query sta qui e non insieme alle altre perche'
+   deve venire DOPO la regola base: hanno la stessa specificita', e a
+   parita' vince quella scritta per ultima, non quella piu' specifica */
+@media (min-width: 768px) {
+	.card-citta .card-body {
+		padding-right: 5rem;
+	}
+}
+
+/* da 992 px la barra si ritira nella colonna sinistra e il pannello sale
+   a partire dalla sua stessa altezza: sopra la colonna destra non resta
+   piu' quella fascia vuota alta quanto la barra */
+@media (min-width: 992px) {
+	.pila-citta > .barra-riga {
+		grid-column: 1;
+	}
+
+	/* 1 / -1: dalla prima riga all'ultima, cioe' tutte e due */
+	.pila-citta > .colonna-dettaglio {
+		grid-row: 1 / -1;
+	}
+
+	/* due colonne: il pannello parte dalla cima della barra, quindi copre
+	   la barra col suo stacco (62 px) piu' quattro righe di card */
+	.colonna-dettaglio > .card {
+		height: 27.375rem;
+	}
+
+	/* il tetto di 48 rem serviva quando la barra attraversava la pagina
+	   intera. Qui sta dentro la colonna sinistra, che una misura ce l'ha
+	   gia': tenerlo la lascerebbe piu' corta delle card che ha sotto */
+	.pila-citta > .barra-riga .barra-aggiungi {
+		max-width: none;
+	}
+}
+
+/* il campo per aggiungere una citta': stesso vetro della barra di ricerca
+   in alto, con gli stessi valori, perche' sono la stessa cosa - un campo
+   di testo con un comando accanto */
+.barra-aggiungi {
+	/* oltre i 768 px la barra non cresce piu': su uno schermo largo un
+	   campo da un metro per scriverci 'Milano' e' sproporzionato */
+	max-width: 48rem;
+	background: rgba(84, 99, 132, 0.28);
+	border: 1px solid rgba(255, 255, 255, 0.09);
+	border-radius: 999px;
+	overflow: hidden;
+
+	/* il campo sparisce dentro il gruppo, come nella barra di ricerca */
+	& .form-control, & .form-control:focus {
+		padding-left: 1rem;
+		border: 0;
+		background: transparent;
+		box-shadow: none;
+		color: #fff;
+	}
+
+	& .form-control::placeholder {
+		color: rgba(255, 255, 255, 0.5);
+	}
+
+	/* il comando sta dentro il vetro e non lo spezza in due: niente blocco
+	   colorato, come per la lente */
+	& .aggiungi {
+		display: flex;
+		align-items: center;
+		padding-inline: 1.1rem;
+		border: 0;
+		background: transparent;
+		color: #fff;
+		white-space: nowrap;
+	}
+
+	/* spento: si smorza il testo invece di sbiadire tutto il bottone */
+	& .aggiungi:disabled {
+		color: rgba(255, 255, 255, 0.35);
+	}
+
+	& .aggiungi:hover:not(:disabled) {
+		background: rgba(255, 255, 255, 0.08);
+	}
+
+	/* il fuoco si vede sulla barra intera, non sul pezzo che lo ha preso */
+	&:focus-within {
+		border-color: rgba(255, 255, 255, 0.3);
+		background: rgba(84, 99, 132, 0.4);
+	}
+
+}
+
+/* il nome non esiste: si avvisa sotto il campo invece di aggiungerlo
+   all'elenco, dove un errore di battitura resterebbe salvato */
+.avviso-aggiunta {
+	margin: 0.5rem 0 0 1.1rem;
+	font-size: 0.85rem;
+	color: #e9b949;
+}
+
+/* il link non va mai a capo: col contatore a due cifre finiva su una
+   seconda riga e faceva crescere l'altezza di tutta la barra */
+.link-citta {
+	white-space: nowrap;
+}
+
+/* la barra in alto resta sempre su una riga sola: marca, ricerca e icona
+   ci stanno anche a 320 px, purche' la ricerca possa stringersi.
+   Servono due cose insieme. La prima: il contenitore della navbar sotto i
+   768 px e' flex-wrap: wrap, e un contenitore che puo' andare a capo manda
+   a capo invece di stringere */
+.navbar > .container-lg {
+	flex-wrap: nowrap;
+}
+
+/* la seconda: un elemento flessibile ha min-width: auto, cioe' non scende
+   sotto la larghezza naturale di quello che contiene. Senza questa riga il
+   form resterebbe largo quanto il suo campo e sfonderebbe */
+.navbar form[role='search'] {
+	min-width: 0;
+}
+
+/* su telefono l'elenco e' un collegamento, non un menu: niente riquadro
+   intorno, che prometteva un pannello che si apre */
+.icona-citta {
+	display: flex;
+	align-items: center;
+	padding: 0.25rem;
+	color: rgba(255, 255, 255, 0.7);
+}
+
+.icona-citta:hover,
+.icona-citta:focus-visible,
+.icona-citta.active {
+	color: #fff;
+}
+
+/* il comando per segnare la citta' aperta: sotto gli estremi e discreto,
+   perche' e' un'azione in piu' e non il contenuto della pagina */
+.segna-citta {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	margin-top: 0.9rem;
+	padding: 0.35rem 0.9rem;
+	border: 1px solid rgba(255, 255, 255, 0.14);
+	border-radius: 999px;
+	background: rgba(84, 99, 132, 0.28);
+	color: rgba(255, 255, 255, 0.78);
+	font-size: 0.82rem;
+}
+
+.segna-citta:hover,
+.segna-citta:focus-visible {
 	border-color: rgba(255, 255, 255, 0.3);
-	background: rgba(84, 99, 132, 0.4);
+	color: #fff;
 }
