@@ -1,5 +1,5 @@
 import Sfondo from './Sfondo.jsx';
-import { eNotte, famigliaCielo } from '../data/sfondo.js';
+import { bandeNuvole, eNotte, famigliaCielo } from '../data/sfondo.js';
 import Testata from './Testata.jsx';
 import { perGiorno } from '../data/giorni.js';
 import ProssimeOre from './ProssimeOre.jsx';
@@ -15,7 +15,11 @@ const Cruscotto = ({ luogo, attuale, previsioni, aria }) => {
 
 	return (
 		<section className='pila'>
-			<Sfondo famiglia={famigliaCielo(attuale)} notte={eNotte(attuale)} />
+			<Sfondo
+				famiglia={famigliaCielo(attuale)}
+				notte={eNotte(attuale)}
+				bande={bandeNuvole(attuale)}
+			/>
 			<Testata luogo={luogo} attuale={attuale} oggi={giorni[0]} />
 
 			{/* i tre blocchi delle previsioni stanno insieme perche' da tablet
