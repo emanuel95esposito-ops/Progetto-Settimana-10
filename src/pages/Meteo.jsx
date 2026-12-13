@@ -1,7 +1,9 @@
-import { Alert, Spinner } from 'react-bootstrap';
+import { Alert } from 'react-bootstrap';
 import { useParams } from 'react-router';
 import { useMeteo } from '../hooks/useMeteo.js';
 import Cruscotto from '../components/Cruscotto.jsx';
+import Caricamento from '../components/Caricamento.jsx';
+import Guasto from '../components/Guasto.jsx';
 
 const Meteo = () => {
 	// il :citta dell'indirizzo. useParams decodifica da solo %20 e accenti
@@ -9,19 +11,12 @@ const Meteo = () => {
 	const { dati, isLoading, errore } = useMeteo(citta);
 
 	if (isLoading) {
-		return (
-			<div className='text-center py-5'>
-				<Spinner animation='border' role='status' />
-				<p className='mt-3 mb-0'>Carico il meteo di {citta}…</p>
-			</div>
-		);
+		return <Caricamento>Carico il meteo di {citta}…</Caricamento>;
 	}
 
 	// guasto vero: rete giu', chiave scaduta, API che risponde male
 	if (errore) {
-		return (
-			<Alert variant='danger'>Non riesco a caricare il meteo: {errore}</Alert>
-		);
+		return <Guasto cosa='il meteo' errore={errore} />;
 	}
 
 	// la richiesta e' andata a buon fine ma la citta' non esiste. Non e' un

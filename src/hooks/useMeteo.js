@@ -1,47 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useCallback } from 'react';
 import { caricaMeteo } from '../data/api.js';
+import { useCaricamento } from './useCaricamento.js';
 
-// stessa impalcatura di useDati della Settimana 9: tre stati, un effetto,
-// un AbortController. Qui la funzione da chiamare e' una sola, quindi
-// l'hook e' specifico per il meteo e prende solo il nome della citta'
+// il meteo di una citta' cercata per nome. Tutta l'impalcatura sta in
+// useCaricamento: qui resta solo che cosa chiedere e quando ha senso
 export const useMeteo = (citta) => {
-	const [dati, setDati] = useState(null);
-	const [isLoading, setIsLoading] = useState(Boolean(citta));
-	const [errore, setErrore] = useState(null);
+	const chiamata = useCallback(
+		(signal) => caricaMeteo(citta, signal),
+		[citta],
+	);
 
-	useEffect(() => {
-        // nessuna citta' nell'indirizzo: non si chiama la rete. Non serve
-		// spegnere isLoading qui, perche' era gia' partito spento
-		if (!citta) return;
-
-		const controller = new AbortController();
-
-		const chiedi = async () => {
-			setIsLoading(true);
-			setErrore(null);
-
-			try {
-				const risposta = await caricaMeteo(citta, controller.signal);
-				if (!controller.signal.aborted) {
-					setDati(risposta);
-				}
-			} catch (err) {
-				if (err.name !== 'AbortError' && !controller.signal.aborted) {
-					setErrore(err.message);
-				}
-			} finally {
-				if (!controller.signal.aborted) {
-					setIsLoading(false);
-				}
-			}
-		};
-
-		chiedi();
-
-		// cambi citta' mentre la vecchia sta ancora caricando: questa riga
-		// annulla la richiesta vecchia, cosi' non arriva dopo e sovrascrive
-		return () => controller.abort();
-	}, [citta]);
-
-	return { dati, isLoading, errore };
+	// nessuna citta' nell'indirizzo: non si chiama la rete
+	return useCaricamento(chiamata, { attivo: Boolean(citta) });
 };
