@@ -1,0 +1,56 @@
+# Costruisce il sito a ogni push su main e lo pubblica su GitHub Pages.
+#
+# La chiave non sta nel repository: arriva da un segreto della repo, che
+# va creato in Settings > Secrets and variables > Actions con il nome
+# VITE_OPENWEATHER_KEY. Attenzione pero': Vite la incolla dentro al
+# JavaScript durante la build, quindi nel sito pubblicato e' leggibile da
+# chiunque. Il segreto protegge il repository, non il sito.
+name: Pubblica su GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  # permette di rilanciare la pubblicazione a mano dalla scheda Actions
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# una pubblicazione per volta, senza annullare quella gia' in corso
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  costruisci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      # ci invece di install: installa esattamente le versioni del lock
+      - run: npm ci
+
+      - run: npm run build
+        env:
+          VITE_OPENWEATHER_KEY: ${{ secrets.VITE_OPENWEATHER_KEY }}
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  pubblica:
+    needs: costruisci
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pubblicazione.outputs.page_url }}
+    steps:
+      - id: pubblicazione
+        uses: actions/deploy-pages@v5
