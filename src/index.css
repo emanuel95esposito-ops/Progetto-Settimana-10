@@ -38,18 +38,35 @@
 	initial-value: 0px;
 }
 
-/* il cielo di base, per le pagine che non ne mettono uno proprio:
-   Home, Citta' e la pagina non trovata */
-body {
-	min-height: 100vh;
-	background: linear-gradient(
+/* Il cielo di base e il colore di cio' che iOS dipinge FUORI dal
+   documento: la fascia che compare scorrendo oltre la fine, e l'area
+   dietro alla barra di Safari. Li' il cielo vero non arriva, perche' e'
+   fissato alla finestra, e si vedeva l'azzurro chiaro in fondo alla
+   sfumatura.
+
+   Sta tutto su html, e il body va reso trasparente a mano. Finche' html
+   e' senza sfondo, quello del body lo passa alla pagina intera e viene
+   disegnato per primo, cosi' il cielo gli sta sopra. Dandone uno a html
+   l'ordine cambia: prima html, poi cio' che sta a z-index negativo (il
+   cielo), poi gli sfondi dei blocchi, body compreso. E il body uno ce
+   l'ha anche se non glielo diamo noi, perche' lo mette Bootstrap: senza
+   renderlo trasparente copre il cielo, stelle e gocce comprese */
+html {
+	--oltre-pagina: #232c45;
+	background-color: var(--oltre-pagina);
+	background-image: linear-gradient(
 		180deg,
 		#0b1024 0%,
 		#141c38 38%,
 		#1e2a4e 70%,
-		#2a3a63 100%
+		var(--oltre-pagina) 100%
 	);
 	background-attachment: fixed;
+}
+
+body {
+	min-height: 100vh;
+	background-color: transparent;
 }
 
 /* il footer resta in fondo anche sulle pagine corte: la colonna e' alta
@@ -69,9 +86,11 @@ body {
 
 .pie {
 	padding: 1.5rem 0 1.8rem;
-	/* stessa tinta e stesso vetro della barra in alto: le due fasce
-	   chiudono la pagina sopra e sotto nello stesso modo */
-	background: var(--tinta-card, rgba(20, 28, 48, 0.72));
+	/* opaco e non di vetro come la barra in alto: la fascia che iOS
+	   dipinge sotto la pagina ha un colore solo e non puo' inseguire un
+	   vetro che cambia col cielo, e si vedeva uno scalino azzurro. Con
+	   --oltre-pagina le due combaciano con qualunque cielo */
+	background: var(--oltre-pagina);
 	border-top: 1px solid rgba(255, 255, 255, 0.08);
 	font-size: 0.85rem;
 	color: var(--bs-secondary-color);
@@ -456,7 +475,6 @@ body {
    coppia con il prefisso per Safari era scritta quattro volte */
 .card,
 .barra-fissa,
-.pie,
 .barra-ricerca,
 .barra-aggiungi,
 .segna-citta {

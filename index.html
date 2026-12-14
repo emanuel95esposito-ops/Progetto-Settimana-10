@@ -4,65 +4,10 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- stesso colore del piede e della fascia fuori pagina: cosi' anche la
+         barra di Safari si intona invece di stagliarsi -->
+    <meta name="theme-color" content="#232c45" />
     <title>App Meteo - OpenWeather</title>
-
-    <!-- PROVA TEMPORANEA, da togliere a diagnosi finita.
-         Su iPhone lo scorrimento salta un fotogramma su due e qui non si
-         puo' profilare un telefono. Aggiungendo ?senza=... all'indirizzo
-         si spegne un effetto per volta, cosi' si vede quale costa:
-           ?senza=vetro      le card non sfocano piu' lo sfondo
-           ?senza=pioggia    niente particelle
-           ?senza=maschera   le card non si dissolvono sotto la testata
-           ?senza=testata    la testata non si chiude
-           ?senza=tutto      tutti e quattro insieme
-         Si possono incrociare separandoli con la virgola, per esempio
-           ?senza=vetro,pioggia                                        -->
-    <script>
-      const senza = new URLSearchParams(location.search).get('senza');
-      if (senza)
-        senza
-          .split(',')
-          .forEach((v) => document.documentElement.classList.add('senza-' + v.trim()));
-    </script>
-    <style>
-      .senza-vetro .card,
-      .senza-vetro .barra-fissa,
-      .senza-vetro .pie,
-      .senza-vetro .barra-ricerca,
-      .senza-vetro .barra-aggiungi,
-      .senza-vetro .segna-citta,
-      .senza-tutto .card,
-      .senza-tutto .barra-fissa,
-      .senza-tutto .pie,
-      .senza-tutto .barra-ricerca,
-      .senza-tutto .barra-aggiungi,
-      .senza-tutto .segna-citta {
-        backdrop-filter: none;
-      }
-      .senza-pioggia canvas,
-      .senza-tutto canvas {
-        display: none;
-      }
-      .senza-maschera .scorrevole,
-      .senza-tutto .scorrevole {
-        mask-image: none;
-      }
-      .senza-testata .luogo,
-      .senza-testata .riga-stretta,
-      .senza-testata .testata-estesa,
-      .senza-testata .testata-estesa *,
-      .senza-tutto .luogo,
-      .senza-tutto .riga-stretta,
-      .senza-tutto .testata-estesa,
-      .senza-tutto .testata-estesa * {
-        animation: none;
-        transform: none;
-      }
-      .senza-testata .riga-stretta,
-      .senza-tutto .riga-stretta {
-        display: none;
-      }
-    </style>
   </head>
   <body>
     <div id="root"></div>
