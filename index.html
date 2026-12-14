@@ -14,10 +14,15 @@
            ?senza=pioggia    niente particelle
            ?senza=maschera   le card non si dissolvono sotto la testata
            ?senza=testata    la testata non si chiude
-           ?senza=tutto      tutti e quattro insieme                     -->
+           ?senza=tutto      tutti e quattro insieme
+         Si possono incrociare separandoli con la virgola, per esempio
+           ?senza=vetro,pioggia                                        -->
     <script>
       const senza = new URLSearchParams(location.search).get('senza');
-      if (senza) document.documentElement.classList.add('senza-' + senza);
+      if (senza)
+        senza
+          .split(',')
+          .forEach((v) => document.documentElement.classList.add('senza-' + v.trim()));
     </script>
     <style>
       .senza-vetro .card,

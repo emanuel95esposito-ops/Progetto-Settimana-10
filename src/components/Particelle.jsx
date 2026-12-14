@@ -72,6 +72,7 @@ const Particelle = ({ tipo, notte }) => {
 		const fermo = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 		let anim = 0;
+		let scorrendo = false;
 		let l = 0;
 		let h = 0;
 		let gocce = [];
@@ -208,13 +209,45 @@ const Particelle = ({ tipo, notte }) => {
 			}
 
 			g.globalAlpha = 1;
-			if (!fermo) anim = requestAnimationFrame(disegna);
+			if (!fermo && !scorrendo) anim = requestAnimationFrame(disegna);
 		}
 
 		anim = requestAnimationFrame(disegna);
 
+		// mentre si scorre le particelle restano ferme. Su telefono la
+		// pagina scorre su un thread suo e il disegno sta su quello
+		// principale: togliergli il canvas proprio mentre il dito si muove
+		// e' il momento in cui serve di piu'. Durante una scorsa veloce
+		// nessuno guarda le gocce, e appena ci si ferma riprendono.
+		// precedente va rimesso all'ora di adesso: senza, al risveglio il
+		// tempo trascorso dall'ultimo fotogramma sarebbe quello di tutta la
+		// scorsa e le gocce farebbero un salto
+		let attesa = 0;
+		const riprendi = () => {
+			scorrendo = false;
+			precedente = performance.now();
+			cancelAnimationFrame(anim);
+			anim = requestAnimationFrame(disegna);
+		};
+		const ferma = () => {
+			if (!scorrendo) {
+				scorrendo = true;
+				cancelAnimationFrame(anim);
+			}
+			clearTimeout(attesa);
+			attesa = setTimeout(riprendi, 250);
+		};
+		const eventi = ['scroll', 'touchstart', 'touchmove', 'wheel'];
+		if (!fermo) {
+			eventi.forEach((e) =>
+				window.addEventListener(e, ferma, { passive: true }),
+			);
+		}
+
 		return () => {
 			cancelAnimationFrame(anim);
+			clearTimeout(attesa);
+			eventi.forEach((e) => window.removeEventListener(e, ferma));
 			osserva.disconnect();
 		};
 	}, [tipo, notte]);
