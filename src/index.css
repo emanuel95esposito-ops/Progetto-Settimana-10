@@ -16,9 +16,13 @@
 	initial-value: 0;
 }
 
+/* non si eredita apposta: ereditata, cambiarla costringeva il browser a
+   ricalcolare lo stile di tutta la testata a ogni fotogramma, gradi e
+   condizione compresi, che non la usano. Ce l'hanno i tre elementi che
+   la usano davvero, ognuno con la sua animazione */
 @property --p {
 	syntax: '<number>';
-	inherits: true;
+	inherits: false;
 	initial-value: 0;
 }
 
@@ -500,30 +504,29 @@ a.card:hover {
 .testata {
 	text-align: center;
 
-	/* --p e' quanto si e' scorso, da 0 (aperta) a 1 (chiusa). Lo scrive il
-	   Cruscotto a ogni fotogramma: misure e opacita' qui sotto si calcolano
-	   da lui, quindi la chiusura segue la rotella invece di scattare fra
-	   due stati. Per lo stesso motivo non c'e' nessuna transizione: ci
-	   penserebbe due volte, una il dito e una l'animazione */
-	--p: 0;
+	/* --p e' quanto si e' chiusa, da 0 a 1.
 
-	/* resta sotto la barra mentre il resto scorre; le card le passano
-	   dietro e la sfocatura qui sotto se ne occupa */
+	   La scatola della testata non cambia MAI misura: ingombra sempre
+	   quanto da aperta. A chiuderla sono solo una traslazione e
+	   un'opacita', le due sole cose che il browser sa fare senza rifare i
+	   conti del posizionamento. La versione di prima accorciava altezze,
+	   padding e corpo del testo, ed era corretta ma costosa: misurati 80
+	   ricalcoli del posizionamento in 150 fotogrammi, 47 fotogrammi al
+	   secondo contro 60 a CPU rallentata sei volte. Sul telefono si
+	   vedeva come uno scatto.
+
+	   --crollo e' quanto deve scorrere via: la differenza fra l'altezza
+	   aperta e la striscia che resta. Si appiccica a quella quota
+	   NEGATIVA, cioe' scivola sotto la barra fino a lasciar fuori la sola
+	   striscia; il nome intanto viene traslato in giu' della stessa
+	   quantita', quindi resta fermo sullo schermo mentre tutto il resto
+	   gli passa sotto */
 	position: sticky;
-	top: var(--barra);
+	top: calc(var(--barra) - var(--crollo, 0px));
 	z-index: 3;
 
-	padding-top: calc(1rem - var(--p) * 0.55rem);
-	padding-bottom: calc(1.8rem - var(--p) * 1.15rem);
-
-	/* --crollo e' di quanto si accorcia da aperta a chiusa, misurato dal
-	   Cruscotto. Quello che la testata smette di occupare se lo riprende
-	   qui sotto come spazio vuoto, cosi' il posto che tiene nella pagina
-	   non cambia mai. Senza, chiudendosi tirava su le card oltre allo
-	   scorrimento: 423 px di movimento ogni 150 di rotella, ed e' quello
-	   che si vedeva come uno strappo. Adesso le card seguono la rotella
-	   uno a uno, e a muoversi e' solo la testata */
-	margin-bottom: calc(var(--p) * var(--crollo, 0px));
+	padding-top: 1rem;
+	padding-bottom: 1.8rem;
 
 	/* Niente vetro e niente fascia: le card non arrivano mai qui sotto.
 	   Ci pensa la maschera su .scorrevole, che le dissolve sulla riga in
@@ -531,10 +534,17 @@ a.card:hover {
 
 	& .luogo {
 		margin: 0;
-		font-size: calc(2.15rem - var(--p) * 0.7rem);
+		font-size: 2.15rem;
 		font-weight: 400;
 		letter-spacing: -0.01em;
 		text-shadow: 0 1px 12px rgba(0, 0, 0, 0.35);
+
+		/* scende quanto la testata sale, quindi sta fermo; e rimpicciolisce
+		   da 2,15rem a 1,45rem, che e' il fattore 0,674. Ingrandire col
+		   corpo del testo costava un posizionamento a fotogramma */
+		transform: translateY(calc(var(--p) * var(--crollo, 0px)))
+			scale(calc(1 - var(--p) * 0.326));
+		transform-origin: center top;
 	}
 
 	& .grado {
@@ -587,12 +597,10 @@ a.card:hover {
    dei caratteri e con la larghezza dello schermo. Sparisce nella prima
    meta' della corsa, cosi' a meta' strada e' gia' via e la riga stretta
    ha spazio per entrare senza sovrapporsi */
+/* non si accorcia: scorre via per conto suo insieme alla testata, e
+   intanto sparisce. Tiene sempre il suo posto, quindi niente
+   posizionamenti. Sparisce del tutto a poco piu' di meta' corsa */
 .testata-estesa {
-	overflow: hidden;
-	/* --alta e' l'altezza vera, misurata: con un tetto fisso di 26rem, che
-	   e' 416 px contro i 258 reali, il primo 38% della corsa non chiudeva
-	   niente e il resto si chiudeva tutto insieme */
-	max-height: calc((1 - var(--p)) * var(--alta, 26rem));
 	opacity: calc(1 - var(--p) * 1.8);
 }
 
@@ -602,10 +610,18 @@ a.card:hover {
 /* la riga che prende il posto di gradi, condizione ed estremi: chiusa
    finche' il blocco e' aperto, cosi' non si leggono due volte le stesse
    cose. Entra nella seconda meta' della corsa, quando l'altra e' uscita */
+/* fuori dal flusso, cosi' da aperta non occupa spazio fra il nome e i
+   gradi senza bisogno di animare un'altezza. Segue il nome in discesa, e
+   di --salita in piu' perche' il nome rimpicciolendo lascia spazio */
 .riga-stretta {
 	margin: 0;
-	overflow: hidden;
-	max-height: calc(var(--p) * 2.5rem);
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: var(--sotto-nome, 3.6rem);
+	transform: translateY(
+		calc(var(--p) * (var(--crollo, 0px) - var(--salita, 13px)))
+	);
 	opacity: calc(var(--p) * 2.2 - 1.2);
 	font-size: 1.05rem;
 	color: rgba(255, 255, 255, 0.85);
@@ -1552,7 +1568,26 @@ a.card:hover {
 		}
 	}
 
-	.testata {
+	/* da svanita in poi il blocco esteso non deve piu' rispondere ai
+	   tocchi: invisibile ma ancora cliccabile, la stella coprirebbe le
+	   card. visibility nei fotogrammi scatta solo alla fine della corsa,
+	   per come e' fatta l'interpolazione, ed e' proprio quello che serve:
+	   il Cruscotto fa finire questa corsa dove l'opacita' arriva a zero */
+	@keyframes sparizione-estesa {
+		to {
+			visibility: hidden;
+		}
+	}
+
+	.testata-estesa {
+		animation:
+			chiusura-testata linear both,
+			sparizione-estesa linear both;
+		animation-timeline: scroll(), scroll();
+	}
+
+	.luogo,
+	.riga-stretta {
 		animation: chiusura-testata linear both;
 		/* dopo l'abbreviazione, non prima: scritta prima, l'abbreviazione
 		   rimetterebbe la linea del tempo su auto e l'animazione partirebbe
