@@ -72,7 +72,6 @@ const Particelle = ({ tipo, notte }) => {
 		const fermo = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 		let anim = 0;
-		let scorrendo = false;
 		let l = 0;
 		let h = 0;
 		let gocce = [];
@@ -94,23 +93,23 @@ const Particelle = ({ tipo, notte }) => {
 			const nh = c.clientHeight;
 			const pl = Math.round(nl * d);
 			const ph = Math.round(nh * d);
-			// se la misura non e' cambiata non si tocca niente: ridare la
-			// misura a un canvas lo svuota, anche quando e' la stessa
-			if (pl === c.width && ph === c.height) return;
 
-			const primaVolta = l === 0;
-			// su iPhone la barra degli indirizzi si ritrae mentre si scorre e
-			// l'altezza della finestra cambia: se a ogni cambio si rifanno
-			// tutte le particelle, saltano da una parte all'altra. Si rifanno
-			// solo la prima volta e quando cambia la larghezza
-			const rifare = primaVolta || Math.abs(nl - l) > 1;
-			l = nl;
-			h = nh;
-			c.width = pl;
-			c.height = ph;
+			// dare la misura a un canvas lo svuota, anche quando e' la
+			// stessa: si tocca solo se e' cambiata davvero
+			if (pl !== c.width || ph !== c.height) {
+				c.width = pl;
+				c.height = ph;
+			}
 			g.setTransform(d, 0, 0, d, 0, 0);
 
-			if (rifare) {
+			// su iPhone la barra degli indirizzi si ritrae mentre si scorre e
+			// l'altezza della finestra cambia: rifare tutte le particelle a
+			// ogni cambio le farebbe saltare da una parte all'altra. Si
+			// rifanno quando cambia la larghezza, e al primo giro, dove l
+			// vale ancora zero
+			if (Math.abs(nl - l) > 1) {
+				l = nl;
+				h = nh;
 				gocce = pioggia
 					? Array.from({ length: 160 }, () => nuovaPioggia(l, h))
 					: [];
@@ -120,15 +119,19 @@ const Particelle = ({ tipo, notte }) => {
 				astri = stelle
 					? Array.from({ length: 110 }, () => nuovaStella(l, h))
 					: [];
+			} else {
+				l = nl;
+				h = nh;
 			}
 
-			// il canvas appena ridimensionato e' vuoto e va riempito subito,
-			// non al prossimo giro: durante lo scorrimento iOS i giri li fa
-			// aspettare, e intanto le stelle sparirebbero per riapparire solo
-			// quando ci si ferma
+			// si ridisegna subito e non al prossimo giro: durante lo
+			// scorrimento iOS i giri li fa aspettare, e intanto le stelle
+			// sparirebbero per riapparire solo quando ci si ferma
 			cancelAnimationFrame(anim);
 			disegna(performance.now());
 		};
+;
+
 
 		let precedente = performance.now();
 		let trascorso = 0;
@@ -137,11 +140,24 @@ const Particelle = ({ tipo, notte }) => {
 		let lampoDa = -1;
 		let saetta = null;
 
+		// un giro solo: si annulla sempre quello in corso prima di chiederne
+		// un altro
+		const avvia = () => {
+			cancelAnimationFrame(anim);
+			anim = requestAnimationFrame(disegna);
+		};
+
 		// la prima misura viene dopo queste, non prima: adesso ridimensiona()
 		// disegna subito, e disegna() le userebbe prima che esistano
 		ridimensiona();
 		const osserva = new ResizeObserver(ridimensiona);
 		osserva.observe(c);
+		// il giro si avvia QUI e non dentro ridimensiona(): quella esce
+		// subito quando la misura non e' cambiata, e non e' cambiata quando
+		// l'effetto si rimonta, cioe' cambiando citta' e in sviluppo, dove
+		// StrictMode monta due volte. Avviandolo solo li', la seconda volta
+		// non partiva nessun giro e le particelle restavano ferme
+		avvia();
 
 		// dichiarata come funzione, non come costante: ridimensiona() la
 		// nomina prima di questo punto
@@ -233,46 +249,11 @@ const Particelle = ({ tipo, notte }) => {
 			}
 
 			g.globalAlpha = 1;
-			if (!fermo && !scorrendo) anim = requestAnimationFrame(disegna);
-		}
-
-		// il giro lo ha gia' avviato ridimensiona() disegnando il primo
-		// fotogramma: avviarlo di nuovo qui ne farebbe girare due insieme
-
-		// mentre si scorre le particelle restano ferme. Su telefono la
-		// pagina scorre su un thread suo e il disegno sta su quello
-		// principale: togliergli il canvas proprio mentre il dito si muove
-		// e' il momento in cui serve di piu'. Durante una scorsa veloce
-		// nessuno guarda le gocce, e appena ci si ferma riprendono.
-		// precedente va rimesso all'ora di adesso: senza, al risveglio il
-		// tempo trascorso dall'ultimo fotogramma sarebbe quello di tutta la
-		// scorsa e le gocce farebbero un salto
-		let attesa = 0;
-		const riprendi = () => {
-			scorrendo = false;
-			precedente = performance.now();
-			cancelAnimationFrame(anim);
-			anim = requestAnimationFrame(disegna);
-		};
-		const ferma = () => {
-			if (!scorrendo) {
-				scorrendo = true;
-				cancelAnimationFrame(anim);
-			}
-			clearTimeout(attesa);
-			attesa = setTimeout(riprendi, 250);
-		};
-		const eventi = ['scroll', 'touchstart', 'touchmove', 'wheel'];
-		if (!fermo) {
-			eventi.forEach((e) =>
-				window.addEventListener(e, ferma, { passive: true }),
-			);
+			if (!fermo) anim = requestAnimationFrame(disegna);
 		}
 
 		return () => {
 			cancelAnimationFrame(anim);
-			clearTimeout(attesa);
-			eventi.forEach((e) => window.removeEventListener(e, ferma));
 			osserva.disconnect();
 		};
 	}, [tipo, notte]);
