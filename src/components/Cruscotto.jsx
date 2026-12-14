@@ -13,6 +13,7 @@ import Dettagli from './Dettagli.jsx';
 // ma la pagina e' la stessa e sta scritta una volta sola
 const Cruscotto = ({ luogo, attuale, previsioni, aria }) => {
 	const giorni = perGiorno(previsioni, attuale);
+
 	// estratte perche' servono a rimisurare la testata quando cambiano, e
 	// un'espressione composta non si puo' mettere nell'elenco di useEffect
 	const nome = luogo.nome;
@@ -22,24 +23,22 @@ const Cruscotto = ({ luogo, attuale, previsioni, aria }) => {
 	const estesa = useRef(null);
 	const scorrevole = useRef(null);
 
-	// Due cose, a ogni fotogramma di scorrimento.
+	// La testata si chiude man mano che si scorre, e le card si dissolvono
+	// sulla riga dove lei finisce. A muovere le cose sono tre grandezze:
+	// --p, da 0 a 1, quanto e' chiusa; --taglio, quanto del bordo di sopra
+	// delle card e' gia' passato oltre quella riga; --sfuma, la lunghezza
+	// della dissolvenza.
 	//
-	// Prima si misurano le due altezze vere della testata, aperta e chiusa,
-	// mettendo --p a 1 e poi a 0 e leggendo quanto viene alta: la differenza
-	// e' --crollo, e serve al CSS per restituire come spazio vuoto quello
-	// che la testata smette di occupare. Misurare invece di scrivere un
-	// numero a mano perche' cambia con la larghezza dello schermo, con la
-	// lunghezza del nome e con la taglia dei caratteri di sistema.
+	// Dove il browser sa animare col solo scorrimento (Safari dalla 26,
+	// Chrome dalla 115) le muove il foglio di stile, e qui si misurano solo
+	// le corse, una volta sola. E' l'unico modo per restare fluidi su
+	// telefono: la pagina scorre su un thread suo, il JavaScript sta su
+	// quello principale, e se quello e' occupato (qui ci girano la pioggia
+	// sul canvas e due grafici) resta indietro. Si vede come una testata
+	// che si chiude a scatti e una sfumatura che sparisce e torna di colpo.
 	//
-	// Poi si scrive --p, da 0 a 1, che e' quanto si e' scorso rispetto alla
-	// corsa. Non e' uno stato di React apposta: cambierebbe a ogni pixel e
-	// farebbe ridisegnare tutta la pagina decine di volte al secondo. Qui si
-	// tocca una sola proprieta' CSS e il resto lo calcola il foglio di stile.
-	//
-	// requestAnimationFrame fa da filtro: l'evento scroll arriva piu' volte
-	// per fotogramma. passive: true dice al browser che non si blocchera' lo
-	// scorrimento, cosi' non deve aspettare questa funzione per muovere la
-	// pagina
+	// Dove non lo sa fare si ripiega sul giro a mano piu' sotto, che fa la
+	// stessa cosa ma soffre di quel ritardo.
 	useEffect(() => {
 		const el = testata.current;
 		const parte = estesa.current;
@@ -47,31 +46,73 @@ const Cruscotto = ({ luogo, attuale, previsioni, aria }) => {
 		const barraEl = document.querySelector('.navbar');
 		if (!el || !parte || !card) return;
 
+		const daFoglio =
+			typeof CSS !== 'undefined' &&
+			CSS.supports('animation-timeline', 'scroll()');
+
 		let corsa = 260;
 		let altaAperta = 0;
 		let crolloOra = 0;
 		let barra = 56;
-		let atteso = false;
+		let acceso = false;
+		let ultimaY = -1;
+		let fermoDa = 0;
 
+		// le altezze non si possono scrivere a mano: cambiano con la
+		// larghezza, con la lunghezza del nome e con i caratteri di sistema
 		const misura = () => {
+			// con l'animazione accesa, --p scritta qui non avrebbe effetto:
+			// un'animazione vince sullo stile in riga. Si spegne il tempo di
+			// misurare e si riaccende subito
+			const animazione = el.style.animationName;
+			if (daFoglio) el.style.animationName = 'none';
+
 			el.style.setProperty('--alta', `${parte.scrollHeight}px`);
 			el.style.setProperty('--p', '1');
 			const chiusa = el.offsetHeight;
 			el.style.setProperty('--p', '0');
 			const aperta = el.offsetHeight;
+
 			const crollo = Math.max(0, aperta - chiusa);
 			el.style.setProperty('--crollo', `${crollo}px`);
 			altaAperta = aperta;
 			crolloOra = crollo;
 			barra = barraEl ? barraEl.offsetHeight : 56;
-			// la testata e' chiusa quando si e' scorso quanto lei e' alta:
+			// la testata e' chiusa quando si e' scorso quanto lei si accorcia:
 			// cosi' la corsa dura quanto il blocco che sta sparendo
 			corsa = Math.max(120, crollo);
+			el.style.setProperty('--corsa', `${corsa}px`);
+
+			// da dove in poi le card cominciano a finire dietro alla testata,
+			// e fino a dove si puo' scorrere: servono al foglio di stile per
+			// sapere su quale tratto di scorrimento muovere il taglio
+			const cardNelDocumento =
+				card.getBoundingClientRect().top + window.scrollY;
+			const soglia = Math.max(0, Math.round(cardNelDocumento - barra - chiusa));
+			const fondo = Math.max(
+				soglia + 1,
+				Math.round(document.documentElement.scrollHeight - window.innerHeight),
+			);
+			card.style.setProperty('--soglia', `${soglia}px`);
+			card.style.setProperty('--fondo', `${fondo}px`);
+			card.style.setProperty('--taglio-massimo', `${fondo - soglia}px`);
+
+			if (daFoglio) {
+				el.style.removeProperty('--p');
+				el.style.animationName = animazione;
+			}
 		};
 
-		const scrivi = () => {
-			atteso = false;
+		misura();
 
+		if (daFoglio) {
+			window.addEventListener('resize', misura);
+			return () => window.removeEventListener('resize', misura);
+		}
+
+		// --- ripiego, per i browser che non animano con lo scorrimento ---
+
+		const scrivi = () => {
 			// si legge PRIMA di scrivere: leggere dopo costringerebbe il
 			// browser a rifare i conti del posizionamento a meta' fotogramma.
 			// Il bordo delle card dipende solo da quanto si e' scorso, quindi
@@ -81,37 +122,59 @@ const Cruscotto = ({ luogo, attuale, previsioni, aria }) => {
 			const p = Math.min(1, Math.max(0, window.scrollY / corsa));
 			el.style.setProperty('--p', p.toFixed(3));
 
-			// dove finisce la testata adesso, e quanto del bordo di sopra
-			// delle card e' gia' passato oltre quella riga
 			const sotto = barra + altaAperta - p * crolloOra;
 			const taglio = Math.max(0, sotto - bordo);
 			card.style.setProperty('--taglio', `${Math.round(taglio)}px`);
-			// La sfumatura non puo' essere di lunghezza fissa: a pagina ferma
-			// mangerebbe il bordo di sopra della prima card, che dista appena
-			// 11 px dalla testata. Cresce quindi insieme al taglio, ma tre
-			// volte piu' in fretta, cosi' e' gia' lunga quando il contenuto
-			// comincia appena a salire: legata uno a uno restava cortissima
-			// proprio li', e si leggeva come un taglio netto invece che come
-			// una dissolvenza
-			card.style.setProperty('--sfuma', `${Math.round(Math.min(56, taglio * 3))}px`);
+			// non puo' essere fissa: a pagina ferma mangerebbe il bordo di
+			// sopra della prima card, che dista appena 11 px dalla testata.
+			// Cresce col taglio ma tre volte piu' in fretta, cosi' e' gia'
+			// lunga quando il contenuto comincia appena a salire
+			card.style.setProperty(
+				'--sfuma',
+				`${Math.round(Math.min(56, taglio * 3))}px`,
+			);
 		};
-		const alloScorrere = () => {
-			if (atteso) return;
-			atteso = true;
-			requestAnimationFrame(scrivi);
+
+		// l'evento serve solo a svegliare il giro: a leggere quanto si e'
+		// scorso ci pensa poi ogni fotogramma, perche' l'evento da solo non
+		// arriva abbastanza spesso. Il giro si ferma dopo mezzo secondo
+		// senza movimenti, per non tenere sveglio il browser a vuoto
+		const giro = () => {
+			const y = window.scrollY;
+			if (y !== ultimaY) {
+				ultimaY = y;
+				fermoDa = 0;
+				scrivi();
+			} else {
+				fermoDa += 1;
+			}
+			if (fermoDa > 30) {
+				acceso = false;
+				return;
+			}
+			requestAnimationFrame(giro);
+		};
+		const sveglia = () => {
+			fermoDa = 0;
+			if (acceso) return;
+			acceso = true;
+			requestAnimationFrame(giro);
 		};
 		const alRidimensionare = () => {
 			misura();
 			scrivi();
 		};
 
-		misura();
 		scrivi();
-		window.addEventListener('scroll', alloScorrere, { passive: true });
+		const eventi = ['scroll', 'touchstart', 'touchmove', 'wheel'];
+		eventi.forEach((e) =>
+			window.addEventListener(e, sveglia, { passive: true }),
+		);
 		window.addEventListener('resize', alRidimensionare);
 		return () => {
-			window.removeEventListener('scroll', alloScorrere);
+			eventi.forEach((e) => window.removeEventListener(e, sveglia));
 			window.removeEventListener('resize', alRidimensionare);
+			acceso = false;
 		};
 		// si rimisura anche quando cambia citta': nome e condizione hanno
 		// lunghezze diverse e possono andare a capo, cambiando l'altezza

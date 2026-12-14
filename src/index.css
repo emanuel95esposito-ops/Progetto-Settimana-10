@@ -5,6 +5,29 @@
 	--colonne-giorno: 2.9rem 2.6rem 2.1rem 1fr 2.3rem;
 }
 
+/* Le tre grandezze che guidano la chiusura della testata sono dichiarate
+   qui con @property invece di essere semplici variabili: cosi' il browser
+   sa che --p e' un numero e le altre due sono misure, e puo' animarle. Una
+   variabile non dichiarata e' solo testo, e fra due testi non si
+   interpola. Serve alle animazioni guidate dallo scorrimento qui sotto */
+@property --p {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 0;
+}
+
+@property --taglio {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 0px;
+}
+
+@property --sfuma {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 0px;
+}
+
 /* il cielo di base, per le pagine che non ne mettono uno proprio:
    Home, Citta' e la pagina non trovata */
 body {
@@ -801,6 +824,12 @@ a.card:hover {
 	   sopra succedeva proprio questo. La lunghezza la scrive il Cruscotto
 	   insieme al taglio, e cresce con lui: a pagina ferma vale zero, cosi'
 	   la prima card non si sfuma quando non c'e' niente da nascondere */
+	/* contain dice al browser che quello che c'e' qui dentro non cambia
+	   niente fuori e viceversa: chiudendo la testata puo' saltare i conti
+	   del posizionamento delle undici card e dei due grafici, che a ogni
+	   fotogramma costavano abbastanza da far perdere fluidita' */
+	contain: layout;
+
 	--taglio: 0px;
 	--sfuma: 0px;
 	mask-image: linear-gradient(
@@ -1478,4 +1507,52 @@ a.card:hover {
 .segna-citta:focus-visible {
 	border-color: rgba(255, 255, 255, 0.3);
 	color: #fff;
+}
+
+/* Chiusura della testata e dissolvenza delle card affidate allo
+   scorrimento invece che al JavaScript. Su iPhone la pagina scorre su un
+   thread separato e l'evento scroll arriva al JavaScript molto piu' di
+   rado di sessanta volte al secondo: la pagina scivola liscia mentre la
+   testata si chiude a scatti e la sfumatura sparisce e torna di colpo.
+   Queste animazioni girano dove gira lo scorrimento, quindi lo seguono
+   esattamente. Dove non sono supportate (Safari fino alla 18) resta il
+   ripiego scritto nel Cruscotto, che fa la stessa cosa a mano.
+   I valori delle corse li misura il Cruscotto una volta sola */
+@supports (animation-timeline: scroll()) {
+	@keyframes chiusura-testata {
+		to {
+			--p: 1;
+		}
+	}
+
+	@keyframes taglio-card {
+		to {
+			--taglio: var(--taglio-massimo, 0px);
+		}
+	}
+
+	@keyframes sfumatura-card {
+		to {
+			--sfuma: 56px;
+		}
+	}
+
+	.testata {
+		animation: chiusura-testata linear both;
+		/* dopo l'abbreviazione, non prima: scritta prima, l'abbreviazione
+		   rimetterebbe la linea del tempo su auto e l'animazione partirebbe
+		   da sola invece che con lo scorrimento */
+		animation-timeline: scroll();
+		animation-range: 0 var(--corsa, 273px);
+	}
+
+	.scorrevole {
+		animation:
+			taglio-card linear both,
+			sfumatura-card linear both;
+		animation-timeline: scroll(), scroll();
+		animation-range:
+			var(--soglia, 0px) var(--fondo, 100%),
+			var(--soglia, 0px) calc(var(--soglia, 0px) + 19px);
+	}
 }

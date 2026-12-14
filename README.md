@@ -194,20 +194,26 @@ Fatto:
 - la barra resta in alto e sotto di lei la testata si chiude man mano che
   si scorre: gradi, condizione, estremi e stella lasciano il posto a una
   riga sola accanto al nome, perché quelle informazioni si ritrovano nelle
-  card. Non sono due stati che si alternano: lo scorrimento scrive un
-  numero da 0 a 1 e il CSS ci calcola misure e opacità, così la chiusura
-  segue la rotella invece di scattare. Le altezze non sono scritte a mano
-  ma misurate, perché cambiano con lo schermo e con la lunghezza del nome,
-  e quello che la testata smette di occupare le resta sotto come spazio
-  vuoto: senza, chiudendosi tirava su le card oltre allo scorrimento —
-  423 px di movimento ogni 150 di rotella — e si vedeva come uno strappo.
-  Le card non le finiscono mai dietro: una maschera le dissolve sulla riga
-  in cui la testata termina, e tornando su ricompaiono allo stesso modo.
-  È lo scorrimento di un'area dentro la pagina, ma a comandarlo è lo
-  scorrimento della pagina, non un contenitore a parte: così la rotella
-  funziona dovunque e non spunta nessuna seconda barra di scorrimento.
-  Da 344 px si scende a 71: con la barra, 128 px su 812, il 16% di uno
-  schermo da telefono
+  card. Non sono due stati che si alternano: un numero da 0 a 1 dice quanto
+  è chiusa e il CSS ci calcola misure e opacità. A muoverlo, dove il browser
+  lo sa fare, è il foglio di stile con un'animazione legata allo
+  scorrimento: su telefono la pagina scorre su un thread separato, e
+  facendolo in JavaScript la testata restava indietro a scatti e la
+  dissolvenza spariva per tornare di colpo. Misurato a CPU rallentata
+  quattro volte, si passa da 50 fotogrammi al secondo con 30 scatti su 151 a
+  60 pieni con 2. Dove quell'animazione non c'è, come su Safari fino alla
+  18, resta il calcolo a mano. Le altezze non sono scritte a mano ma
+  misurate, perché cambiano con lo schermo e con la lunghezza del nome, e
+  quello che la testata smette di occupare le resta sotto come spazio vuoto:
+  senza, chiudendosi tirava su le card oltre allo scorrimento — 423 px di
+  movimento ogni 150 di rotella — e si vedeva come uno strappo. Le card non
+  le finiscono mai dietro: una maschera le dissolve sulla riga in cui la
+  testata termina, e tornando su ricompaiono allo stesso modo. È lo
+  scorrimento di un'area dentro la pagina, ma a comandarlo è lo scorrimento
+  della pagina, non un contenitore a parte: così la rotella funziona
+  dovunque e non spunta nessuna seconda barra di scorrimento. Da 344 px si
+  scende a 71: con la barra, 128 px su 812, il 16% di uno schermo da
+  telefono
 - il contrasto non viene da un velo steso su tutto, che spegneva il cielo:
   ogni cielo porta la sua tinta per le card, dietro alla testata c'è un
   alone ellittico, e la striscia in cima è velata perché il nome e la riga
