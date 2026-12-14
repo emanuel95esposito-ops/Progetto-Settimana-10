@@ -13,7 +13,7 @@ const Layout = () => {
 
 	return (
 		<>
-			<Navbar expand='md' className='bg-transparent'>
+			<Navbar expand='md' className='barra-fissa sticky-top'>
 				<Container fluid='lg' className='gap-3'>
 					{/* me-0 toglie il margine che Bootstrap mette dopo la marca:
 					    si sommava al gap-3 del contenitore e lasciava 32 px a

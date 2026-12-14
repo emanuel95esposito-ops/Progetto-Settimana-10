@@ -21,7 +21,9 @@ body {
 
 /* il footer resta in fondo anche sulle pagine corte: la colonna e' alta
    almeno quanto lo schermo e il contenuto si prende l'avanzo, invece di
-   lasciare il footer a meta' pagina con il cielo sotto */
+   lasciare il footer a meta' pagina con il cielo sotto. A scorrere e' la
+   finestra intera, come in qualsiasi pagina: cosi' la rotella funziona
+   dovunque sia il puntatore, e il footer sta sotto al contenuto */
 #root {
 	display: flex;
 	flex-direction: column;
@@ -34,6 +36,9 @@ body {
 
 .pie {
 	padding: 1.5rem 0 1.8rem;
+	/* stessa tinta e stesso vetro della barra in alto: le due fasce
+	   chiudono la pagina sopra e sotto nello stesso modo */
+	background: var(--tinta-card, rgba(20, 28, 48, 0.72));
 	border-top: 1px solid rgba(255, 255, 255, 0.08);
 	font-size: 0.85rem;
 	color: var(--bs-secondary-color);
@@ -58,6 +63,21 @@ body {
    distinguibile dal testo principale e si legge dappertutto */
 [data-bs-theme='dark'] {
 	--bs-secondary-color: rgba(222, 226, 230, 0.9);
+}
+
+/* l'altezza della barra in un posto solo: la testata si ferma esattamente
+   sotto di lei, e se un giorno la barra cambia misura si ritocca qui */
+:root {
+	--barra: 3.5rem;
+}
+
+/* la barra resta in alto mentre il resto scorre. Finche' era trasparente
+   non serviva un fondo, perche' sotto non passava niente: adesso le card
+   le scorrono dietro e senza vetro i collegamenti finirebbero sovrapposti
+   ai numeri delle previsioni */
+.barra-fissa {
+	background: var(--tinta-card, rgba(20, 28, 48, 0.72));
+	border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 /* lo sfondo sta dietro a tutto e non scorre con la pagina */
@@ -298,6 +318,27 @@ body {
 	);
 }
 
+/* Da quando la testata sta fuori dal riquadro che scorre non ha piu'
+   nessun fondo, e il nome con la riga compressa poggiano sul cielo nudo.
+   Misurati dietro al testo, sul sereno davano 2,96 e 3,20 e sul nuvoloso
+   3,06 e 3,29: compressa la riga del nome e' 23,2 px, sotto i 24 che
+   fanno testo grande, quindi la soglia e' 4,5 per tutti e due. L'alone
+   ellittico non bastava perche' e' centrato piu' in basso, sulla testata
+   aperta. Qui una velatura solo sulla striscia in cima, che sfuma prima
+   di arrivare alle card: non e' un riquadro, non ha bordi ne' angoli */
+.cielo::before {
+	content: '';
+	position: absolute;
+	inset: 0 0 auto 0;
+	height: 17rem;
+	background: linear-gradient(
+		180deg,
+		rgba(6, 10, 22, 0.52) 0%,
+		rgba(6, 10, 22, 0.46) 52%,
+		rgba(6, 10, 22, 0) 100%
+	);
+}
+
 /* le particelle stanno sopra l'alone: la neve che cade davanti alla
    testata non deve spegnersi proprio li' */
 .particelle {
@@ -381,11 +422,16 @@ body {
    quattro elementi - le card, le due barre e il segnaposto - e la
    coppia con il prefisso per Safari era scritta quattro volte */
 .card,
+.barra-fissa,
+.pie,
 .barra-ricerca,
 .barra-aggiungi,
 .segna-citta {
+	/* il prefisso -webkit- NON va scritto qui: vedendolo gia' presente il
+	   minificatore scartava la proprieta' standard e teneva solo quella
+	   prefissata, che i browser nuovi non riconoscono piu'. Lasciato a lui,
+	   le emette tutte e due e la sfocatura si vede davvero */
 	backdrop-filter: blur(12px);
-	-webkit-backdrop-filter: blur(12px);
 }
 
 /* le card di Bootstrap diventano vetro. Non si apre nessun componente:
@@ -397,14 +443,18 @@ body {
 	--bs-card-inner-border-radius: 1.15rem;
 }
 
-/* l'etichetta piccola in cima a ogni card, come nel mockup */
+/* l'etichetta piccola in cima a ogni card, come nel mockup. Il bianco
+   era al 58%: misurato sul fondo vero delle card, scendeva a 4,20 di
+   contrasto sul cielo di neve, 4,31 sul sereno e 4,45 sul nuvoloso,
+   sotto il 4,5 che serve a un testo di questa taglia. Il minimo che
+   basta a tutti e dodici i cieli e' 0,615: 0,66 lascia margine */
 .titolo-card {
 	margin-bottom: 0.7rem;
 	font-size: 0.72rem;
 	font-weight: 600;
 	letter-spacing: 0.07em;
 	text-transform: uppercase;
-	color: rgba(255, 255, 255, 0.58);
+	color: rgba(255, 255, 255, 0.66);
 }
 
 a.card {
@@ -420,11 +470,39 @@ a.card:hover {
 
 .testata {
 	text-align: center;
-	padding: 1rem 0 1.8rem;
+
+	/* --p e' quanto si e' scorso, da 0 (aperta) a 1 (chiusa). Lo scrive il
+	   Cruscotto a ogni fotogramma: misure e opacita' qui sotto si calcolano
+	   da lui, quindi la chiusura segue la rotella invece di scattare fra
+	   due stati. Per lo stesso motivo non c'e' nessuna transizione: ci
+	   penserebbe due volte, una il dito e una l'animazione */
+	--p: 0;
+
+	/* resta sotto la barra mentre il resto scorre; le card le passano
+	   dietro e la sfocatura qui sotto se ne occupa */
+	position: sticky;
+	top: var(--barra);
+	z-index: 3;
+
+	padding-top: calc(1rem - var(--p) * 0.55rem);
+	padding-bottom: calc(1.8rem - var(--p) * 1.15rem);
+
+	/* --crollo e' di quanto si accorcia da aperta a chiusa, misurato dal
+	   Cruscotto. Quello che la testata smette di occupare se lo riprende
+	   qui sotto come spazio vuoto, cosi' il posto che tiene nella pagina
+	   non cambia mai. Senza, chiudendosi tirava su le card oltre allo
+	   scorrimento: 423 px di movimento ogni 150 di rotella, ed e' quello
+	   che si vedeva come uno strappo. Adesso le card seguono la rotella
+	   uno a uno, e a muoversi e' solo la testata */
+	margin-bottom: calc(var(--p) * var(--crollo, 0px));
+
+	/* Niente vetro e niente fascia: le card non arrivano mai qui sotto.
+	   Ci pensa la maschera su .scorrevole, che le dissolve sulla riga in
+	   cui finisce la testata, quindi non c'e' niente da sfocare */
 
 	& .luogo {
 		margin: 0;
-		font-size: 2.15rem;
+		font-size: calc(2.15rem - var(--p) * 0.7rem);
 		font-weight: 400;
 		letter-spacing: -0.01em;
 		text-shadow: 0 1px 12px rgba(0, 0, 0, 0.35);
@@ -473,6 +551,38 @@ a.card:hover {
 		color: rgba(255, 255, 255, 0.85);
 	}
 
+}
+
+/* quello che si chiude scorrendo. Si misura max-height e non height
+   perche' l'altezza vera non e' nota in anticipo: cambia con la taglia
+   dei caratteri e con la larghezza dello schermo. Sparisce nella prima
+   meta' della corsa, cosi' a meta' strada e' gia' via e la riga stretta
+   ha spazio per entrare senza sovrapporsi */
+.testata-estesa {
+	overflow: hidden;
+	/* --alta e' l'altezza vera, misurata: con un tetto fisso di 26rem, che
+	   e' 416 px contro i 258 reali, il primo 38% della corsa non chiudeva
+	   niente e il resto si chiudeva tutto insieme */
+	max-height: calc((1 - var(--p)) * var(--alta, 26rem));
+	opacity: calc(1 - var(--p) * 1.8);
+}
+
+/* la riga che prende il posto di gradi, condizione ed estremi: sta chiusa
+   finche' il blocco e' aperto, cosi' non si leggono due volte le stesse
+   cose */
+/* la riga che prende il posto di gradi, condizione ed estremi: chiusa
+   finche' il blocco e' aperto, cosi' non si leggono due volte le stesse
+   cose. Entra nella seconda meta' della corsa, quando l'altra e' uscita */
+.riga-stretta {
+	margin: 0;
+	overflow: hidden;
+	max-height: calc(var(--p) * 2.5rem);
+	opacity: calc(var(--p) * 2.2 - 1.2);
+	font-size: 1.05rem;
+	color: rgba(255, 255, 255, 0.85);
+	/* le card le passano sotto: l'ombra stacca il testo da quello che
+	   scorre, prima ancora che il vetro faccia la sua parte */
+	text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
 }
 
 .ore {
@@ -669,6 +779,35 @@ a.card:hover {
 	display: flex;
 	flex-direction: column;
 	gap: 0.7rem;
+
+}
+
+/* involucro delle card: non scorre per conto suo, scorre la pagina. Serve
+   perche' da 768 in su e' lui a diventare la griglia a due colonne, e la
+   testata deve restarne fuori per poter stare appiccicata in alto */
+.scorrevole {
+	display: flex;
+	flex-direction: column;
+	gap: 0.7rem;
+
+	/* --taglio e' quanto del bordo di sopra e' gia' finito dietro alla
+	   testata: lo scrive il Cruscotto a ogni fotogramma. La maschera rende
+	   trasparente quella parte, cosi' le card si chiudono su se stesse
+	   arrivando sulla riga della testata invece di passarle sotto, e
+	   tornando su ricompaiono allo stesso modo.
+	   La sfumatura sta SOTTO la riga del taglio, non sopra: sopra il
+	   contenuto deve sparire del tutto, perche' quella parte e' dietro
+	   alla testata e si vedrebbe spuntare dal testo. Allungandola ancorata
+	   sopra succedeva proprio questo. La lunghezza la scrive il Cruscotto
+	   insieme al taglio, e cresce con lui: a pagina ferma vale zero, cosi'
+	   la prima card non si sfuma quando non c'e' niente da nascondere */
+	--taglio: 0px;
+	--sfuma: 0px;
+	mask-image: linear-gradient(
+		to bottom,
+		transparent var(--taglio),
+		#000 calc(var(--taglio) + var(--sfuma))
+	);
 }
 
 /* le card dei dati, due per riga. Niente Row/Col qui: le grondaie di
@@ -847,7 +986,7 @@ a.card:hover {
    previsioni a destra. Lo sfondo non prende nessuna cella: e' position
    fixed, quindi non e' un elemento della griglia */
 @media (min-width: 768px) {
-	.pila {
+	.scorrevole {
 		display: grid;
 		/* minmax(0, 1fr) e non 1fr: una colonna 1fr non scende mai sotto il
 		   contenuto piu' largo che ha dentro, e la fila delle ore la
@@ -861,30 +1000,25 @@ a.card:hover {
 		align-items: stretch;
 	}
 
-	/* riga e colonna sono scritte a mano tutte e tre. Lasciando scegliere
-	   alla griglia, i dati finirebbero sotto le previsioni invece che
-	   accanto: il collocamento automatico non torna indietro di una
-	   colonna senza prima scendere di una riga */
-	.pila > .testata {
-		grid-column: 1 / -1;
-		grid-row: 1;
-	}
-
+	/* riga e colonna sono scritte a mano. Lasciando scegliere alla
+	   griglia, i dati finirebbero sotto le previsioni invece che accanto:
+	   il collocamento automatico non torna indietro di una colonna senza
+	   prima scendere di una riga */
 	/* le due colonne finiscono alla stessa altezza: quella piu' corta spande
 	   lo spazio che le avanza negli stacchi fra le sue card, invece di
 	   lasciarlo tutto in fondo. Un'altezza fissa non funzionerebbe, perche'
 	   cambiano tutte e due con i dati: la riga delle raffiche nella card del
 	   vento vale 36 px e c'e' solo quando l'API la manda, e le percentuali
 	   di pioggia nella previsione fanno oscillare la destra di 68 */
-	.pila > .griglia-dati {
+	.scorrevole > .griglia-dati {
 		grid-column: 1;
-		grid-row: 2;
+		grid-row: 1;
 		align-content: space-between;
 	}
 
-	.pila > .blocco-previsioni {
+	.scorrevole > .blocco-previsioni {
 		grid-column: 2;
-		grid-row: 2;
+		grid-row: 1;
 	}
 
 	/* a destra lo spazio avanzato lo prende il grafico, che cresce, invece

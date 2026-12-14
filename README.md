@@ -191,10 +191,32 @@ Fatto:
   gli strati larghi, un unico canvas per le particelle, perché centosessanta
   elementi animati separatamente farebbero perdere fotogrammi. Chi ha
   chiesto al sistema di ridurre le animazioni vede lo stesso cielo, fermo
+- la barra resta in alto e sotto di lei la testata si chiude man mano che
+  si scorre: gradi, condizione, estremi e stella lasciano il posto a una
+  riga sola accanto al nome, perché quelle informazioni si ritrovano nelle
+  card. Non sono due stati che si alternano: lo scorrimento scrive un
+  numero da 0 a 1 e il CSS ci calcola misure e opacità, così la chiusura
+  segue la rotella invece di scattare. Le altezze non sono scritte a mano
+  ma misurate, perché cambiano con lo schermo e con la lunghezza del nome,
+  e quello che la testata smette di occupare le resta sotto come spazio
+  vuoto: senza, chiudendosi tirava su le card oltre allo scorrimento —
+  423 px di movimento ogni 150 di rotella — e si vedeva come uno strappo.
+  Le card non le finiscono mai dietro: una maschera le dissolve sulla riga
+  in cui la testata termina, e tornando su ricompaiono allo stesso modo.
+  È lo scorrimento di un'area dentro la pagina, ma a comandarlo è lo
+  scorrimento della pagina, non un contenitore a parte: così la rotella
+  funziona dovunque e non spunta nessuna seconda barra di scorrimento.
+  Da 344 px si scende a 71: con la barra, 128 px su 812, il 16% di uno
+  schermo da telefono
 - il contrasto non viene da un velo steso su tutto, che spegneva il cielo:
-  ogni cielo porta la sua tinta per le card, e dietro alla sola testata
-  c'è un alone ellittico. Misurati, i dodici cieli stanno fra 5,6 e 15,8
-  sulle card e fra 5,0 e 11,9 sulla testata, contro i 4,5 richiesti
+  ogni cielo porta la sua tinta per le card, dietro alla testata c'è un
+  alone ellittico, e la striscia in cima è velata perché il nome e la riga
+  compressa poggiano sul cielo nudo — senza, sul sereno davano 2,96 e
+  3,20, e con la velatura stanno a 10,72 e 7,04. Misurati sui pixel veri, sui
+  dodici cieli e su ogni ruolo di testo — etichette delle card, dati,
+  descrizioni, collegamenti della barra, nome e riga compressa — i valori
+  stanno fra 4,93 e 17,69, contro i 4,5 richiesti. Il più basso è
+  l'etichetta di una card sul cielo di neve
 - footer con la fonte dei dati, in fondo alla pagina anche quando il
   contenuto non riempie lo schermo
 - testata, prossime ore, previsione a cinque giorni con le barre su scala
