@@ -113,9 +113,22 @@ const Cruscotto = ({ luogo, attuale, previsioni, aria }) => {
 			apertaOra = aperta;
 			croll = crollo;
 			if (daFoglio) {
-				// i tratti di corsa si scrivono qui in pixel e non nel foglio
-				// di stile con var(): dentro animation-range Safari non li
-				// regge, e la maschera non partiva
+				// i fotogrammi della discesa si scrivono qui, in pixel: nel
+				// foglio di stile servirebbe var(), e dentro i fotogrammi
+				// Safari non lo regge. E' una traslazione vera e non una
+				// variabile, cosi' il browser la puo' mandare sul
+				// compositore invece di rifare i conti a ogni fotogramma
+				let foglio = document.getElementById('corsa-testata');
+				if (!foglio) {
+					foglio = document.createElement('style');
+					foglio.id = 'corsa-testata';
+					document.head.appendChild(foglio);
+				}
+				foglio.textContent =
+					`@keyframes testata-scende { to { transform: translateY(${crollo}px) } }`;
+
+				// i tratti di corsa, anche questi in pixel: dentro
+				// animation-range var() non regge, e la maschera non partiva
 				const q = (f) => `${Math.round(corsa * f)}px`;
 				card.style.animationRange = `${soglia}px ${fondo}px`;
 				card.style.setProperty('--taglio-massimo-num', `${fondo - soglia}`);
@@ -154,6 +167,7 @@ const Cruscotto = ({ luogo, attuale, previsioni, aria }) => {
 			const rigaEl = el.querySelector('.riga-stretta');
 			el.querySelector('.luogo').style.setProperty('--p', q);
 			rigaEl.style.setProperty('--p', q);
+			parte.style.setProperty('--p', q);
 			// le quattro dissolvenze sfalsate, che nel foglio di stile sono
 			// quattro animazioni con tratti di corsa diversi
 			TRATTI.forEach(([sel, da, a]) => {

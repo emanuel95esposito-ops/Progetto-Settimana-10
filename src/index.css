@@ -1559,11 +1559,13 @@ a.card:hover {
       a ogni fotogramma il browser ricalcolava lo stile di tutte le card
       e dei due grafici: da 60 fotogrammi al secondo a 51 */
 @supports (animation-timeline: scroll()) {
-	@keyframes chiusura-testata {
-		to {
-			--p: 1;
-		}
-	}
+	/* testata-scende non sta qui: la scrive il Cruscotto a misura presa,
+	   perche' di quanti pixel deve scendere lo sa solo lui. Qui si anima
+	   la traslazione vera e non una variabile da cui ricavarla con un
+	   calcolo: una variabile il browser la deve risolvere sul thread
+	   principale a ogni fotogramma, e la traslazione invece la sa mandare
+	   sul compositore, dove gira lo scorrimento. Era questo che su iPhone
+	   faceva ancora saltare i fotogrammi */
 
 	@keyframes taglio-card {
 		to {
@@ -1609,20 +1611,20 @@ a.card:hover {
 	   quando l'ultima riga di sopra e' sparita */
 	.riga-stretta {
 		animation:
-			chiusura-testata linear both,
+			testata-scende linear both,
 			appari linear both;
 		animation-timeline: scroll(), scroll();
 	}
 
 	.testata-estesa {
 		animation:
-			chiusura-testata linear both,
+			testata-scende linear both,
 			sparizione-estesa linear both;
 		animation-timeline: scroll(), scroll();
 	}
 
 	.luogo {
-		animation: chiusura-testata linear both;
+		animation: testata-scende linear both;
 		/* dopo l'abbreviazione, non prima: scritta prima, l'abbreviazione
 		   rimetterebbe la linea del tempo su auto e l'animazione partirebbe
 		   da sola invece che con lo scorrimento */
