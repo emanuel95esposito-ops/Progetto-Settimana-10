@@ -90,27 +90,45 @@ const Particelle = ({ tipo, notte }) => {
 		// in movimento, la differenza non si vede
 		const ridimensiona = () => {
 			const d = Math.min(window.devicePixelRatio || 1, 2);
-			l = c.clientWidth;
-			h = c.clientHeight;
-			c.width = Math.round(l * d);
-			c.height = Math.round(h * d);
+			const nl = c.clientWidth;
+			const nh = c.clientHeight;
+			const pl = Math.round(nl * d);
+			const ph = Math.round(nh * d);
+			// se la misura non e' cambiata non si tocca niente: ridare la
+			// misura a un canvas lo svuota, anche quando e' la stessa
+			if (pl === c.width && ph === c.height) return;
+
+			const primaVolta = l === 0;
+			// su iPhone la barra degli indirizzi si ritrae mentre si scorre e
+			// l'altezza della finestra cambia: se a ogni cambio si rifanno
+			// tutte le particelle, saltano da una parte all'altra. Si rifanno
+			// solo la prima volta e quando cambia la larghezza
+			const rifare = primaVolta || Math.abs(nl - l) > 1;
+			l = nl;
+			h = nh;
+			c.width = pl;
+			c.height = ph;
 			g.setTransform(d, 0, 0, d, 0, 0);
 
-			gocce = pioggia
-				? Array.from({ length: 160 }, () => nuovaPioggia(l, h))
-				: [];
-			fiocchi = neve ? Array.from({ length: 140 }, () => nuovoFiocco(l, h)) : [];
-			astri = stelle ? Array.from({ length: 110 }, () => nuovaStella(l, h)) : [];
+			if (rifare) {
+				gocce = pioggia
+					? Array.from({ length: 160 }, () => nuovaPioggia(l, h))
+					: [];
+				fiocchi = neve
+					? Array.from({ length: 140 }, () => nuovoFiocco(l, h))
+					: [];
+				astri = stelle
+					? Array.from({ length: 110 }, () => nuovaStella(l, h))
+					: [];
+			}
 
-			// ridare la misura al canvas lo svuota. Con le animazioni ridotte
-			// non c'e' nessun giro successivo che lo ridisegni, e resterebbe
-			// vuoto: l'osservatore scatta sempre una volta all'inizio
-			if (fermo) anim = requestAnimationFrame(disegna);
+			// il canvas appena ridimensionato e' vuoto e va riempito subito,
+			// non al prossimo giro: durante lo scorrimento iOS i giri li fa
+			// aspettare, e intanto le stelle sparirebbero per riapparire solo
+			// quando ci si ferma
+			cancelAnimationFrame(anim);
+			disegna(performance.now());
 		};
-
-		ridimensiona();
-		const osserva = new ResizeObserver(ridimensiona);
-		osserva.observe(c);
 
 		let precedente = performance.now();
 		let trascorso = 0;
@@ -118,6 +136,12 @@ const Particelle = ({ tipo, notte }) => {
 		let numeroLampo = 0;
 		let lampoDa = -1;
 		let saetta = null;
+
+		// la prima misura viene dopo queste, non prima: adesso ridimensiona()
+		// disegna subito, e disegna() le userebbe prima che esistano
+		ridimensiona();
+		const osserva = new ResizeObserver(ridimensiona);
+		osserva.observe(c);
 
 		// dichiarata come funzione, non come costante: ridimensiona() la
 		// nomina prima di questo punto
@@ -212,7 +236,8 @@ const Particelle = ({ tipo, notte }) => {
 			if (!fermo && !scorrendo) anim = requestAnimationFrame(disegna);
 		}
 
-		anim = requestAnimationFrame(disegna);
+		// il giro lo ha gia' avviato ridimensiona() disegnando il primo
+		// fotogramma: avviarlo di nuovo qui ne farebbe girare due insieme
 
 		// mentre si scorre le particelle restano ferme. Su telefono la
 		// pagina scorre su un thread suo e il disegno sta su quello
