@@ -10,6 +10,12 @@
    sa che --p e' un numero e le altre due sono misure, e puo' animarle. Una
    variabile non dichiarata e' solo testo, e fra due testi non si
    interpola. Serve alle animazioni guidate dallo scorrimento qui sotto */
+@property --tp {
+	syntax: '<number>';
+	inherits: false;
+	initial-value: 0;
+}
+
 @property --p {
 	syntax: '<number>';
 	inherits: true;
@@ -1514,10 +1520,19 @@ a.card:hover {
    thread separato e l'evento scroll arriva al JavaScript molto piu' di
    rado di sessanta volte al secondo: la pagina scivola liscia mentre la
    testata si chiude a scatti e la sfumatura sparisce e torna di colpo.
-   Queste animazioni girano dove gira lo scorrimento, quindi lo seguono
-   esattamente. Dove non sono supportate (Safari fino alla 18) resta il
-   ripiego scritto nel Cruscotto, che fa la stessa cosa a mano.
-   I valori delle corse li misura il Cruscotto una volta sola */
+   Dove non e' supportato (Safari fino alla 18) resta il ripiego scritto
+   nel Cruscotto, che fa la stessa cosa a mano.
+
+   Due cose imparate provando, che spiegano come e' scritto:
+
+   1. niente var() dentro animation-range ne' dentro i fotogrammi. Su
+      Safari la maschera non partiva proprio e le card passavano sopra al
+      nome. I tratti di corsa glieli scrive il Cruscotto in riga, in
+      pixel, una volta sola.
+   2. ogni variabile animata resta sull'elemento che la usa, e --tp non
+      si eredita. Provata una variabile sola ereditata dal contenitore,
+      a ogni fotogramma il browser ricalcolava lo stile di tutte le card
+      e dei due grafici: da 60 fotogrammi al secondo a 51 */
 @supports (animation-timeline: scroll()) {
 	@keyframes chiusura-testata {
 		to {
@@ -1527,7 +1542,7 @@ a.card:hover {
 
 	@keyframes taglio-card {
 		to {
-			--taglio: var(--taglio-massimo, 0px);
+			--tp: 1;
 		}
 	}
 
@@ -1543,7 +1558,6 @@ a.card:hover {
 		   rimetterebbe la linea del tempo su auto e l'animazione partirebbe
 		   da sola invece che con lo scorrimento */
 		animation-timeline: scroll();
-		animation-range: 0 var(--corsa, 273px);
 	}
 
 	.scorrevole {
@@ -1551,8 +1565,9 @@ a.card:hover {
 			taglio-card linear both,
 			sfumatura-card linear both;
 		animation-timeline: scroll(), scroll();
-		animation-range:
-			var(--soglia, 0px) var(--fondo, 100%),
-			var(--soglia, 0px) calc(var(--soglia, 0px) + 19px);
+		/* --tp e' la frazione di corsa percorsa; il taglio in pixel si
+		   ricava da lei. Il conto sta su questo solo elemento, che non
+		   passa --tp a nessuno */
+		--taglio: calc(var(--tp) * var(--taglio-massimo-num, 0) * 1px);
 	}
 }

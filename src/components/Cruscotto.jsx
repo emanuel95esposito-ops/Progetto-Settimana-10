@@ -81,7 +81,6 @@ const Cruscotto = ({ luogo, attuale, previsioni, aria }) => {
 			// la testata e' chiusa quando si e' scorso quanto lei si accorcia:
 			// cosi' la corsa dura quanto il blocco che sta sparendo
 			corsa = Math.max(120, crollo);
-			el.style.setProperty('--corsa', `${corsa}px`);
 
 			// da dove in poi le card cominciano a finire dietro alla testata,
 			// e fino a dove si puo' scorrere: servono al foglio di stile per
@@ -93,9 +92,15 @@ const Cruscotto = ({ luogo, attuale, previsioni, aria }) => {
 				soglia + 1,
 				Math.round(document.documentElement.scrollHeight - window.innerHeight),
 			);
-			card.style.setProperty('--soglia', `${soglia}px`);
-			card.style.setProperty('--fondo', `${fondo}px`);
-			card.style.setProperty('--taglio-massimo', `${fondo - soglia}px`);
+			if (daFoglio) {
+				// i tratti di corsa si scrivono qui in pixel e non nel foglio
+				// di stile con var(): dentro animation-range Safari non li
+				// regge, e la maschera non partiva
+				el.style.animationRange = `0px ${corsa}px`;
+				card.style.animationRange =
+					`${soglia}px ${fondo}px, ${soglia}px ${soglia + 19}px`;
+				card.style.setProperty('--taglio-massimo-num', `${fondo - soglia}`);
+			}
 
 			if (daFoglio) {
 				el.style.removeProperty('--p');

@@ -201,7 +201,7 @@ Fatto:
   facendolo in JavaScript la testata restava indietro a scatti e la
   dissolvenza spariva per tornare di colpo. Misurato a CPU rallentata
   quattro volte, si passa da 50 fotogrammi al secondo con 30 scatti su 151 a
-  60 pieni con 2. Dove quell'animazione non c'è, come su Safari fino alla
+  59 con 4. Dove quell'animazione non c'è, come su Safari fino alla
   18, resta il calcolo a mano. Le altezze non sono scritte a mano ma
   misurate, perché cambiano con lo schermo e con la lunghezza del nome, e
   quello che la testata smette di occupare le resta sotto come spazio vuoto:
