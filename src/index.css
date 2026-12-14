@@ -539,12 +539,11 @@ a.card:hover {
 		letter-spacing: -0.01em;
 		text-shadow: 0 1px 12px rgba(0, 0, 0, 0.35);
 
-		/* scende quanto la testata sale, quindi sta fermo; e rimpicciolisce
-		   da 2,15rem a 1,45rem, che e' il fattore 0,674. Ingrandire col
-		   corpo del testo costava un posizionamento a fotogramma */
-		transform: translateY(calc(var(--p) * var(--crollo, 0px)))
-			scale(calc(1 - var(--p) * 0.326));
-		transform-origin: center top;
+		/* scende quanto la testata sale, quindi sta fermo. Niente scala:
+		   il testo scalato il browser lo disegna una volta e poi lo
+		   ingrandisce, quindi a ogni fotogramma deve ridisegnarlo, e si
+		   vede sia come scatto sia come un filo di sfocatura */
+		transform: translateY(calc(var(--p) * var(--crollo, 0px)));
 	}
 
 	& .grado {
@@ -598,10 +597,22 @@ a.card:hover {
    meta' della corsa, cosi' a meta' strada e' gia' via e la riga stretta
    ha spazio per entrare senza sovrapporsi */
 /* non si accorcia: scorre via per conto suo insieme alla testata, e
-   intanto sparisce. Tiene sempre il suo posto, quindi niente
-   posizionamenti. Sparisce del tutto a poco piu' di meta' corsa */
+   intanto le sue righe si dissolvono una per volta, dal basso: prima gli
+   estremi con la stella, poi la condizione, poi i gradi. La riga
+   compressa compare quando l'ultima e' sparita. Tutte e quattro muovono
+   solo l'opacita', che il browser sa fare senza ridisegnare niente */
 .testata-estesa {
-	opacity: calc(1 - var(--p) * 1.8);
+	/* sta fermo insieme al nome, altrimenti i gradi grandi gli scorrono
+	   sopra prima di essere svaniti: il nome e' trattenuto e il blocco no,
+	   quindi si attraversano */
+	transform: translateY(calc(var(--p) * var(--crollo, 0px)));
+
+	& .grado,
+	& .cond,
+	& .estremi,
+	& .segna-citta {
+		opacity: 1;
+	}
 }
 
 /* la riga che prende il posto di gradi, condizione ed estremi: sta chiusa
@@ -611,18 +622,15 @@ a.card:hover {
    finche' il blocco e' aperto, cosi' non si leggono due volte le stesse
    cose. Entra nella seconda meta' della corsa, quando l'altra e' uscita */
 /* fuori dal flusso, cosi' da aperta non occupa spazio fra il nome e i
-   gradi senza bisogno di animare un'altezza. Segue il nome in discesa, e
-   di --salita in piu' perche' il nome rimpicciolendo lascia spazio */
+   gradi senza bisogno di animare un'altezza. Segue il nome in discesa */
 .riga-stretta {
 	margin: 0;
 	position: absolute;
 	left: 0;
 	right: 0;
 	top: var(--sotto-nome, 3.6rem);
-	transform: translateY(
-		calc(var(--p) * (var(--crollo, 0px) - var(--salita, 13px)))
-	);
-	opacity: calc(var(--p) * 2.2 - 1.2);
+	transform: translateY(calc(var(--p) * var(--crollo, 0px)));
+	opacity: 0;
 	font-size: 1.05rem;
 	color: rgba(255, 255, 255, 0.85);
 	/* le card le passano sotto: l'ombra stacca il testo da quello che
@@ -847,13 +855,14 @@ a.card:hover {
 	   insieme al taglio, e cresce con lui: a pagina ferma vale zero, cosi'
 	   la prima card non si sfuma quando non c'e' niente da nascondere */
 	/* contain dice al browser che quello che c'e' qui dentro non cambia
-	   niente fuori e viceversa: chiudendo la testata puo' saltare i conti
-	   del posizionamento delle undici card e dei due grafici, che a ogni
-	   fotogramma costavano abbastanza da far perdere fluidita' */
+	   niente fuori e viceversa */
 	contain: layout;
 
 	--taglio: 0px;
-	--sfuma: 0px;
+	/* cresce col taglio ma tre volte piu' in fretta, cosi' e' gia' lunga
+	   quando il contenuto comincia appena a salire; a pagina ferma vale
+	   zero, altrimenti mangerebbe il bordo della prima card */
+	--sfuma: clamp(0px, calc(var(--taglio) * 3), 56px);
 	mask-image: linear-gradient(
 		to bottom,
 		transparent var(--taglio),
@@ -1545,8 +1554,8 @@ a.card:hover {
       Safari la maschera non partiva proprio e le card passavano sopra al
       nome. I tratti di corsa glieli scrive il Cruscotto in riga, in
       pixel, una volta sola.
-   2. ogni variabile animata resta sull'elemento che la usa, e --tp non
-      si eredita. Provata una variabile sola ereditata dal contenitore,
+   2. ogni variabile animata resta sull'elemento che la usa, e nessuna
+      di loro si eredita. Provata una variabile sola ereditata dal contenitore,
       a ogni fotogramma il browser ricalcolava lo stile di tutte le card
       e dei due grafici: da 60 fotogrammi al secondo a 51 */
 @supports (animation-timeline: scroll()) {
@@ -1562,21 +1571,47 @@ a.card:hover {
 		}
 	}
 
-	@keyframes sfumatura-card {
-		to {
-			--sfuma: 56px;
-		}
-	}
-
 	/* da svanita in poi il blocco esteso non deve piu' rispondere ai
 	   tocchi: invisibile ma ancora cliccabile, la stella coprirebbe le
 	   card. visibility nei fotogrammi scatta solo alla fine della corsa,
 	   per come e' fatta l'interpolazione, ed e' proprio quello che serve:
-	   il Cruscotto fa finire questa corsa dove l'opacita' arriva a zero */
+	   il Cruscotto fa finire questa corsa dove sparisce l'ultima riga */
 	@keyframes sparizione-estesa {
 		to {
 			visibility: hidden;
 		}
+	}
+
+	@keyframes svanisci {
+		to {
+			opacity: 0;
+		}
+	}
+
+	@keyframes appari {
+		to {
+			opacity: 1;
+		}
+	}
+
+	/* una corsa a testa, sfalsate: le quattro righe se ne vanno dal basso
+	   verso l'alto e la riga compressa arriva per ultima. I tratti di
+	   corsa li scrive il Cruscotto, che sa quanto e' lunga la corsa */
+	.testata-estesa .estremi,
+	.testata-estesa .segna-citta,
+	.testata-estesa .cond,
+	.testata-estesa .grado {
+		animation: svanisci linear both;
+		animation-timeline: scroll();
+	}
+
+	/* due corse: una la fa scendere col nome, l'altra la fa comparire
+	   quando l'ultima riga di sopra e' sparita */
+	.riga-stretta {
+		animation:
+			chiusura-testata linear both,
+			appari linear both;
+		animation-timeline: scroll(), scroll();
 	}
 
 	.testata-estesa {
@@ -1586,8 +1621,7 @@ a.card:hover {
 		animation-timeline: scroll(), scroll();
 	}
 
-	.luogo,
-	.riga-stretta {
+	.luogo {
 		animation: chiusura-testata linear both;
 		/* dopo l'abbreviazione, non prima: scritta prima, l'abbreviazione
 		   rimetterebbe la linea del tempo su auto e l'animazione partirebbe
@@ -1595,14 +1629,17 @@ a.card:hover {
 		animation-timeline: scroll();
 	}
 
+	/* una corsa sola, e solo nel tratto in cui il taglio serve davvero.
+	   Provata una variabile che corresse su tutta la pagina per far
+	   scendere la riga del taglio insieme al blocco esteso: il browser
+	   ricalcolava la maschera a ogni fotogramma anche dove non taglia
+	   niente, e ridisegnare undici card e due grafici costa. Con i numeri
+	   alla mano non serviva: il bordo delle card raggiunge la testata solo
+	   dopo che si e' chiusa, perche' lei scende piu' piano di quanto loro
+	   salgano */
 	.scorrevole {
-		animation:
-			taglio-card linear both,
-			sfumatura-card linear both;
-		animation-timeline: scroll(), scroll();
-		/* --tp e' la frazione di corsa percorsa; il taglio in pixel si
-		   ricava da lei. Il conto sta su questo solo elemento, che non
-		   passa --tp a nessuno */
+		animation: taglio-card linear both;
+		animation-timeline: scroll();
 		--taglio: calc(var(--tp) * var(--taglio-massimo-num, 0) * 1px);
 	}
 }

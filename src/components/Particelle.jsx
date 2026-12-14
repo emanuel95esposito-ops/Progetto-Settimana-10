@@ -80,9 +80,15 @@ const Particelle = ({ tipo, notte }) => {
 
 		// il canvas ha due misure: quella in pixel veri, che dipende dallo
 		// schermo, e quella in CSS. Senza il rapporto fra le due, su uno
-		// schermo denso le particelle verrebbero sfocate
+		// schermo denso le particelle verrebbero sfocate.
+		//
+		// Il rapporto si ferma a 2 anche dove lo schermo ne ha 3, come su
+		// iPhone: a 3 il canvas e' 1170 per 2532, cioe' tre milioni di
+		// pixel da cancellare e ridisegnare sessanta volte al secondo, e
+		// sono il doppio che a 2. Su gocce e fiocchi, che sono sfumati e
+		// in movimento, la differenza non si vede
 		const ridimensiona = () => {
-			const d = window.devicePixelRatio || 1;
+			const d = Math.min(window.devicePixelRatio || 1, 2);
 			l = c.clientWidth;
 			h = c.clientHeight;
 			c.width = Math.round(l * d);

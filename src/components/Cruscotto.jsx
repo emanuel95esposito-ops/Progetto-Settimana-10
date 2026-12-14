@@ -11,6 +11,19 @@ import Dettagli from './Dettagli.jsx';
 // quello che si vede quando il meteo c'e', separato da chi e' andato a
 // prenderlo: /meteo/:citta lo chiede per nome, la home per coordinate,
 // ma la pagina e' la stessa e sta scritta una volta sola
+// in quale tratto della corsa se ne va ogni riga del blocco esteso: dal
+// basso verso l'alto, con un po' di sovrapposizione perche' non sembrino
+// quattro gradini staccati
+const TRATTI = [
+	['.estremi', 0.04, 0.3],
+	['.segna-citta', 0.04, 0.3],
+	['.cond', 0.26, 0.52],
+	['.grado', 0.48, 0.78],
+];
+
+// quanto si e' percorso del tratto fra da e a, da 0 a 1
+const tratto = (p, da, a) => Math.min(1, Math.max(0, (p - da) / (a - da)));
+
 const Cruscotto = ({ luogo, attuale, previsioni, aria }) => {
 	const giorni = perGiorno(previsioni, attuale);
 
@@ -51,7 +64,8 @@ const Cruscotto = ({ luogo, attuale, previsioni, aria }) => {
 			CSS.supports('animation-timeline', 'scroll()');
 
 		let corsa = 260;
-		let chiusaOra = 71;
+		let apertaOra = 344;
+		let croll = 258;
 		let barra = 56;
 		let acceso = false;
 		let ultimaY = -1;
@@ -68,21 +82,14 @@ const Cruscotto = ({ luogo, attuale, previsioni, aria }) => {
 			const sopra = parseFloat(getComputedStyle(el).paddingTop);
 			const nomeAlto = titolo.offsetHeight;
 			const sottoNome = sopra + nomeAlto;
-			// quanto spazio lascia il nome rimpicciolendo del fattore 0,326
-			const salita = Math.round(nomeAlto * 0.326);
 			el.style.setProperty('--sotto-nome', `${Math.round(sottoNome)}px`);
-			el.style.setProperty('--salita', `${salita}px`);
 
-			// la striscia che resta fuori: nome rimpicciolito, riga sotto,
-			// un filo d'aria
-			const chiusa = Math.round(
-				sottoNome - salita + riga.offsetHeight + 8,
-			);
+			// la striscia che resta fuori: nome, riga sotto, un filo d'aria
+			const chiusa = Math.round(sottoNome + riga.offsetHeight + 8);
 			const aperta = el.offsetHeight;
 
 			const crollo = Math.max(0, aperta - chiusa);
 			el.style.setProperty('--crollo', `${crollo}px`);
-			chiusaOra = chiusa;
 			barra = barraEl ? barraEl.offsetHeight : 56;
 			// la corsa non e' --crollo ma quanto si deve scorrere perche' la
 			// testata finisca di appiccicarsi, cioe' --crollo piu' l'aria che
@@ -95,8 +102,7 @@ const Cruscotto = ({ luogo, attuale, previsioni, aria }) => {
 			corsa = Math.max(120, crollo + Math.max(0, suDoc - barra));
 
 			// da dove in poi le card cominciano a finire dietro alla testata,
-			// e fino a dove si puo' scorrere: servono al foglio di stile per
-			// sapere su quale tratto di scorrimento muovere il taglio
+			// e fino a dove si puo' scorrere
 			const cardNelDocumento =
 				card.getBoundingClientRect().top + window.scrollY;
 			const soglia = Math.max(0, Math.round(cardNelDocumento - barra - chiusa));
@@ -104,20 +110,25 @@ const Cruscotto = ({ luogo, attuale, previsioni, aria }) => {
 				soglia + 1,
 				Math.round(document.documentElement.scrollHeight - window.innerHeight),
 			);
+			apertaOra = aperta;
+			croll = crollo;
 			if (daFoglio) {
 				// i tratti di corsa si scrivono qui in pixel e non nel foglio
 				// di stile con var(): dentro animation-range Safari non li
 				// regge, e la maschera non partiva
-				titolo.style.animationRange = `0px ${corsa}px`;
-				riga.style.animationRange = `0px ${corsa}px`;
-				// la seconda corsa finisce dove l'opacita' arriva a zero,
-				// cioe' a 1 diviso 1,8: li' il blocco esteso smette anche di
-				// prendere i tocchi
-				parte.style.animationRange =
-					`0px ${corsa}px, 0px ${Math.round(corsa / 1.8)}px`;
-				card.style.animationRange =
-					`${soglia}px ${fondo}px, ${soglia}px ${soglia + 19}px`;
+				const q = (f) => `${Math.round(corsa * f)}px`;
+				card.style.animationRange = `${soglia}px ${fondo}px`;
 				card.style.setProperty('--taglio-massimo-num', `${fondo - soglia}`);
+				titolo.style.animationRange = `0px ${corsa}px`;
+				// scende per tutta la corsa, compare nell'ultimo quinto
+				riga.style.animationRange = `0px ${corsa}px, ${q(0.78)} ${q(1)}`;
+				// quando l'ultima riga e' sparita smette di prendere i tocchi
+				parte.style.animationRange = `0px ${q(0.78)}`;
+				// una per volta, dal basso verso l'alto
+				TRATTI.forEach(([sel, da, a]) => {
+					const n = el.querySelector(sel);
+					if (n) n.style.animationRange = `${q(da)} ${q(a)}`;
+				});
 			}
 		};
 
@@ -138,26 +149,24 @@ const Cruscotto = ({ luogo, attuale, previsioni, aria }) => {
 			const bordo = card.getBoundingClientRect().top;
 
 			const p = Math.min(1, Math.max(0, window.scrollY / corsa));
-			// --p non si eredita: la vogliono i tre elementi che la usano
+			// --p non si eredita: la vogliono i due elementi che la usano
 			const q = p.toFixed(3);
+			const rigaEl = el.querySelector('.riga-stretta');
 			el.querySelector('.luogo').style.setProperty('--p', q);
-			el.querySelector('.riga-stretta').style.setProperty('--p', q);
-			parte.style.setProperty('--p', q);
-			// quello che nel foglio di stile fa l'animazione sparizione-estesa
-			parte.style.visibility = p > 1 / 1.8 ? 'hidden' : '';
+			rigaEl.style.setProperty('--p', q);
+			// le quattro dissolvenze sfalsate, che nel foglio di stile sono
+			// quattro animazioni con tratti di corsa diversi
+			TRATTI.forEach(([sel, da, a]) => {
+				const n = el.querySelector(sel);
+				if (n) n.style.opacity = `${1 - tratto(p, da, a)}`;
+			});
+			rigaEl.style.opacity = `${tratto(p, 0.78, 1)}`;
+			parte.style.visibility = p >= 0.78 ? 'hidden' : '';
 
-			// la riga dove finisce la striscia non si muove piu': il nome
-			// scende quanto la testata sale
-			const taglio = Math.max(0, barra + chiusaOra - bordo);
+			// la riga del taglio scende insieme al blocco esteso che svanisce
+			const taglio = Math.max(0, barra + apertaOra - p * croll - bordo);
+			// la sfumatura la ricava il foglio di stile dal taglio
 			card.style.setProperty('--taglio', `${Math.round(taglio)}px`);
-			// non puo' essere fissa: a pagina ferma mangerebbe il bordo di
-			// sopra della prima card, che dista appena 11 px dalla testata.
-			// Cresce col taglio ma tre volte piu' in fretta, cosi' e' gia'
-			// lunga quando il contenuto comincia appena a salire
-			card.style.setProperty(
-				'--sfuma',
-				`${Math.round(Math.min(56, taglio * 3))}px`,
-			);
 		};
 
 		// l'evento serve solo a svegliare il giro: a leggere quanto si e'

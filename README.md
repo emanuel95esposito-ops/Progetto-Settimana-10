@@ -192,17 +192,20 @@ Fatto:
   elementi animati separatamente farebbero perdere fotogrammi. Chi ha
   chiesto al sistema di ridurre le animazioni vede lo stesso cielo, fermo
 - la barra resta in alto e sotto di lei la testata si chiude man mano che si
-  scorre: gradi, condizione, estremi e stella lasciano il posto a una riga
-  sola accanto al nome, perché quelle informazioni si ritrovano nelle card.
+  scorre: gradi, condizione, estremi e stella si dissolvono una riga per
+  volta, dal basso, e quando l'ultima è sparita compare sotto al nome una
+  riga sola che le riassume, perché quelle informazioni si ritrovano nelle
+  card.
   Non sono due stati che si alternano: un numero da 0 a 1 dice quanto è
   chiusa, e dove il browser lo sa fare a muoverlo è il foglio di stile con
   un'animazione legata allo scorrimento, perché su telefono la pagina scorre
   su un thread separato e il JavaScript resta indietro. Dove
   quell'animazione non c'è, come su Safari fino alla 18, resta il calcolo a
   mano. La scatola della testata però non cambia mai misura: a chiuderla
-  sono solo una traslazione e un'opacità, e il nome scende esattamente
-  quanto la testata sale, così resta fermo mentre tutto il resto gli passa
-  sotto. La prima versione accorciava davvero altezze, padding e corpo del
+  sono solo traslazioni e opacità, e il nome scende esattamente quanto la
+  testata sale, così resta fermo. Nemmeno il nome rimpicciolisce: il testo
+  scalato il browser lo ridisegna a ogni fotogramma, e si vede sia come
+  scatto sia come un filo di sfocatura. La prima versione accorciava davvero altezze, padding e corpo del
   testo, ed era corretta ma costava al browser 80 ricalcoli del
   posizionamento in 150 fotogrammi: 47 fotogrammi al secondo contro 60, a
   CPU rallentata sei volte. Ora sono zero. Le card non le finiscono mai
