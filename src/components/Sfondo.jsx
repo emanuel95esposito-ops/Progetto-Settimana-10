@@ -19,6 +19,11 @@ const Sfondo = ({ famiglia, notte, bande }) => {
 	}, [chiave]);
 
 	return (
+		<>
+		{/* fuori dal cielo e non dentro: il cielo sta a z-index -1, dietro a
+		    tutto, mentre il velo deve stare DAVANTI alle card */}
+		<div className='velo' aria-hidden='true' />
+
 		<div
 			className={`cielo cielo--${famiglia}${notte ? ' cielo--notte' : ''}`}
 			aria-hidden='true'
@@ -31,6 +36,7 @@ const Sfondo = ({ famiglia, notte, bande }) => {
 
 			<Particelle tipo={famiglia} notte={notte} />
 		</div>
+		</>
 	);
 };
 

@@ -208,9 +208,17 @@ Fatto:
   scatto sia come un filo di sfocatura. La prima versione accorciava davvero altezze, padding e corpo del
   testo, ed era corretta ma costava al browser 80 ricalcoli del
   posizionamento in 150 fotogrammi: 47 fotogrammi al secondo contro 60, a
-  CPU rallentata sei volte. Ora sono zero. Le card non le finiscono mai
-  dietro: una maschera le dissolve sulla riga in cui la testata termina, e
-  tornando su ricompaiono allo stesso modo. È lo scorrimento di un'area
+  CPU rallentata sei volte. Ora sono zero. Le card passano sotto alla
+  testata e un velo le sfoca sulla riga in cui lei termina, come
+  l'intestazione di Apple Weather; tornando su ricompaiono allo stesso
+  modo. Prima a farle sparire era una maschera sulla colonna, ma dentro
+  quella colonna le card sfocano lo sfondo: la maschera cambia a ogni
+  fotogramma mentre si scorre e a ogni cambio il browser rifà il conto di
+  tutte quelle sfocature, e si vedeva sfarfallare. Il velo ha la stessa
+  tinta delle card, così il contenuto si spegne nel suo colore e non nel
+  cielo, che lì è più chiaro e lo faceva lampeggiare: la luminosità della
+  riga che sta sparendo scende da 71 a 43 dove prima saliva a 76.
+  È lo scorrimento di un'area
   dentro la pagina, ma a comandarlo è lo scorrimento della pagina, non un
   contenitore a parte: così la rotella funziona dovunque e non spunta
   nessuna seconda barra di scorrimento. Da 344 px si scende a 78: con la
@@ -225,7 +233,11 @@ Fatto:
   stanno fra 4,93 e 17,69, contro i 4,5 richiesti. Il più basso è
   l'etichetta di una card sul cielo di neve
 - footer con la fonte dei dati, in fondo alla pagina anche quando il
-  contenuto non riempie lo schermo
+  contenuto non riempie lo schermo. È opaco e non di vetro come la barra
+  in alto: su iPhone, scorrendo oltre la fine, il sistema dipinge una
+  fascia che un colore solo ce l'ha per forza e non può inseguire un
+  vetro che cambia col cielo sotto — si vedeva uno scalino azzurro. Ora
+  quella fascia, il footer e la barra di Safari sono dello stesso colore
 - testata, prossime ore, previsione a cinque giorni con le barre su scala
   comune, il righello allineato alle barre e la legenda
 - curva dell'andamento della temperatura sui cinque giorni, con Recharts

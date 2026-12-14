@@ -101,17 +101,20 @@ const Cruscotto = ({ luogo, attuale, previsioni, aria }) => {
 			el.style.position = posizione;
 			corsa = Math.max(120, crollo + Math.max(0, suDoc - barra));
 
-			// da dove in poi le card cominciano a finire dietro alla testata,
-			// e fino a dove si puo' scorrere
+			// da dove in poi le card cominciano a finire sotto alla testata
 			const cardNelDocumento =
 				card.getBoundingClientRect().top + window.scrollY;
 			const soglia = Math.max(0, Math.round(cardNelDocumento - barra - chiusa));
-			const fondo = Math.max(
-				soglia + 1,
-				Math.round(document.documentElement.scrollHeight - window.innerHeight),
-			);
 			apertaOra = aperta;
 			croll = crollo;
+
+			// il velo sotto la testata: pieno fin dove il contenuto deve
+			// sparire, cioe' barra piu' testata chiusa, e poi sfumato
+			const velo = document.querySelector('.velo');
+			document.documentElement.style.setProperty(
+				'--velo-pieno',
+				`${barra + chiusa}px`,
+			);
 			if (daFoglio) {
 				// i fotogrammi della discesa si scrivono qui, in pixel: nel
 				// foglio di stile servirebbe var(), e dentro i fotogrammi
@@ -130,8 +133,9 @@ const Cruscotto = ({ luogo, attuale, previsioni, aria }) => {
 				// i tratti di corsa, anche questi in pixel: dentro
 				// animation-range var() non regge, e la maschera non partiva
 				const q = (f) => `${Math.round(corsa * f)}px`;
-				card.style.animationRange = `${soglia}px ${fondo}px`;
-				card.style.setProperty('--taglio-massimo-num', `${fondo - soglia}`);
+				// compare in 80 px, da quando il contenuto comincia a
+				// passare sotto alla testata
+				if (velo) velo.style.animationRange = `${soglia}px ${soglia + 80}px`;
 				titolo.style.animationRange = `0px ${corsa}px`;
 				// scende per tutta la corsa, compare nell'ultimo quinto
 				riga.style.animationRange = `0px ${corsa}px, ${q(0.78)} ${q(1)}`;
@@ -177,10 +181,11 @@ const Cruscotto = ({ luogo, attuale, previsioni, aria }) => {
 			rigaEl.style.opacity = `${tratto(p, 0.78, 1)}`;
 			parte.style.visibility = p >= 0.78 ? 'hidden' : '';
 
-			// la riga del taglio scende insieme al blocco esteso che svanisce
-			const taglio = Math.max(0, barra + apertaOra - p * croll - bordo);
-			// la sfumatura la ricava il foglio di stile dal taglio
-			card.style.setProperty('--taglio', `${Math.round(taglio)}px`);
+			// quanto del bordo di sopra delle card e' gia' passato sotto
+			// alla testata: il velo compare appena comincia a succedere
+			const sotto = Math.max(0, barra + apertaOra - p * croll - bordo);
+			const velo = document.querySelector('.velo');
+			if (velo) velo.style.opacity = `${Math.min(1, sotto / 80)}`;
 		};
 
 		// l'evento serve solo a svegliare il giro: a leggere quanto si e'

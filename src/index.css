@@ -3,20 +3,20 @@
    i numeri non corrispondono piu' agli estremi delle barre */
 :root {
 	--colonne-giorno: 2.9rem 2.6rem 2.1rem 1fr 2.3rem;
+
+	/* il vetro e' una tinta sola in quattro intensita': scriverla a mano
+	   ogni volta la faceva divergere di un centesimo fra un pezzo e
+	   l'altro. --tinta-card e' quella di scorta, per le pagine senza un
+	   cielo proprio; con un cielo la sovrascrive [data-cielo] */
+	--vetro: 84 99 132;
+	--tinta-card: rgb(var(--vetro) / 0.28);
 }
 
-/* Le tre grandezze che guidano la chiusura della testata sono dichiarate
-   qui con @property invece di essere semplici variabili: cosi' il browser
-   sa che --p e' un numero e le altre due sono misure, e puo' animarle. Una
-   variabile non dichiarata e' solo testo, e fra due testi non si
-   interpola. Serve alle animazioni guidate dallo scorrimento qui sotto */
-@property --tp {
-	syntax: '<number>';
-	inherits: false;
-	initial-value: 0;
-}
-
-/* non si eredita apposta: ereditata, cambiarla costringeva il browser a
+/* --p, quanto la testata si e' chiusa, da 0 a 1. Dichiarata con
+   @property invece che come semplice variabile: cosi' il browser sa che
+   e' un numero e la puo' animare. Una variabile non dichiarata e' solo
+   testo, e fra due testi non si interpola.
+   Non si eredita apposta: ereditata, cambiarla costringeva il browser a
    ricalcolare lo stile di tutta la testata a ogni fotogramma, gradi e
    condizione compresi, che non la usano. Ce l'hanno i tre elementi che
    la usano davvero, ognuno con la sua animazione */
@@ -24,18 +24,6 @@
 	syntax: '<number>';
 	inherits: false;
 	initial-value: 0;
-}
-
-@property --taglio {
-	syntax: '<length>';
-	inherits: false;
-	initial-value: 0px;
-}
-
-@property --sfuma {
-	syntax: '<length>';
-	inherits: false;
-	initial-value: 0px;
 }
 
 /* Il cielo di base e il colore di cio' che iOS dipinge FUORI dal
@@ -140,6 +128,42 @@ body {
 	/* le nuvole escono dai due lati mentre derivano: senza questo
 	   potrebbero allargare la pagina e far comparire la barra in basso */
 	overflow: hidden;
+}
+
+/* Il contenuto che sale passa sotto alla testata e questo velo lo
+   nasconde sfocandolo, come l'intestazione di Apple Weather. A pagina
+   ferma non c'e'.
+
+   Due cose da non rifare. Non si cancella il contenuto con una maschera
+   sulla colonna: quella cambia a ogni fotogramma e dentro ha le card
+   che sfocano lo sfondo, e il browser rifa' il conto di tutte quelle
+   sfocature a ogni cambio. E la tinta e' la stessa delle card, non un
+   grigio qualunque: il contenuto deve spegnersi nel proprio colore e
+   non nel cielo, che li' e' piu' chiaro e lo fa lampeggiare.
+   La maschera che sfuma il bordo di sotto sta QUI, su un elemento senza
+   figli, e dipende solo da --velo-pieno: cambia con la finestra */
+.velo {
+	position: fixed;
+	inset: 0 0 auto;
+	/* davanti alle card, dietro alla testata, che sta a 3 */
+	z-index: 2;
+	height: calc(var(--velo-pieno, 134px) + 56px);
+	background: linear-gradient(
+		to bottom,
+		var(--tinta-card) 0,
+		var(--tinta-card) var(--velo-pieno, 134px),
+		transparent 100%
+	);
+	/* il prefisso -webkit- non va scritto a mano: vedi il gruppo del vetro */
+	backdrop-filter: blur(14px);
+	mask-image: linear-gradient(
+		to bottom,
+		#000 0,
+		#000 var(--velo-pieno, 134px),
+		transparent 100%
+	);
+	pointer-events: none;
+	opacity: 0;
 }
 
 .cielo--sereno {
@@ -397,20 +421,14 @@ body {
 	z-index: 1;
 }
 
-/* Prima qui c'era un velo scuro steso su tutto il cielo, per tenere il
-   testo leggibile sulle sfumature chiare del giorno. Risolveva il
-   contrasto ma spegneva il cielo: l'alone del sole spariva sotto, e si
-   era dovuto portarlo a 0,95 per vederlo ancora.
-   Adesso il buio sta solo dove serve, cioe' dietro al testo: ogni cielo
-   porta la sua tinta per le card. La sfumatura resta viva.
-   Le sfumature del giorno sono state riportate piu' scure in fondo
-   apposta: prima la neve arrivava a #d8dfe6, quasi bianco, e nessuna
-   tinta sulle card avrebbe salvato il testo che sta fuori da esse.
-   La specifica stende la tinta al 55% su .ultraThinMaterial di iOS, che
-   copre molto piu' di un backdrop-filter nel browser: misurati, quei
-   valori davano 2,9 di contrasto sui cieli chiari. Qui i quattro cieli
-   chiari del giorno hanno tinte piu' scure e opache; gli altri otto,
-   che partono gia' scuri, restano al 55% e mantengono il vetro */
+/* Il buio sta solo dove serve, dietro al testo: ogni cielo porta la sua
+   tinta per le card, invece di un velo steso su tutto che spegnerebbe
+   il cielo e l'alone del sole.
+   I quattro cieli chiari del giorno hanno tinte piu' scure e opache;
+   gli altri otto, che partono gia' scuri, restano al 55% e mantengono
+   il vetro. Il 55% della specifica vale su .ultraThinMaterial di iOS,
+   che copre molto piu' di un backdrop-filter: qui dava 2,9 di contrasto
+   sui cieli chiari, contro i 4,5 richiesti */
 [data-cielo] .card {
 	--bs-card-bg: var(--tinta-card);
 }
@@ -488,7 +506,7 @@ body {
 /* le card di Bootstrap diventano vetro. Non si apre nessun componente:
    si ridefiniscono le variabili che Bootstrap stesso legge per disegnarle */
 .card {
-	--bs-card-bg: rgba(84, 99, 132, 0.28);
+	--bs-card-bg: var(--tinta-card);
 	--bs-card-border-color: rgba(255, 255, 255, 0.09);
 	--bs-card-border-radius: 1.3rem;
 	--bs-card-inner-border-radius: 1.15rem;
@@ -515,30 +533,22 @@ a.card {
 }
 
 a.card:hover {
-	--bs-card-bg: rgba(84, 99, 132, 0.42);
+	--bs-card-bg: rgb(var(--vetro) / 0.42);
 	transform: translateY(-2px);
 }
 
 .testata {
 	text-align: center;
 
-	/* --p e' quanto si e' chiusa, da 0 a 1.
+	/* --p e' quanto si e' chiusa, da 0 a 1; --crollo quanto deve
+	   scorrere via, cioe' l'altezza aperta meno la striscia che resta.
 
-	   La scatola della testata non cambia MAI misura: ingombra sempre
-	   quanto da aperta. A chiuderla sono solo una traslazione e
-	   un'opacita', le due sole cose che il browser sa fare senza rifare i
-	   conti del posizionamento. La versione di prima accorciava altezze,
-	   padding e corpo del testo, ed era corretta ma costosa: misurati 80
-	   ricalcoli del posizionamento in 150 fotogrammi, 47 fotogrammi al
-	   secondo contro 60 a CPU rallentata sei volte. Sul telefono si
-	   vedeva come uno scatto.
-
-	   --crollo e' quanto deve scorrere via: la differenza fra l'altezza
-	   aperta e la striscia che resta. Si appiccica a quella quota
-	   NEGATIVA, cioe' scivola sotto la barra fino a lasciar fuori la sola
-	   striscia; il nome intanto viene traslato in giu' della stessa
-	   quantita', quindi resta fermo sullo schermo mentre tutto il resto
-	   gli passa sotto */
+	   La scatola non cambia MAI misura: a chiuderla sono solo una
+	   traslazione e un'opacita', le due sole cose che il browser fa
+	   senza rifare i conti del posizionamento. Si appiccica a una quota
+	   NEGATIVA, cioe' scivola sotto la barra fino a lasciar fuori la
+	   sola striscia, e il nome viene traslato in giu' della stessa
+	   quantita', quindi resta fermo sullo schermo */
 	position: sticky;
 	top: calc(var(--barra) - var(--crollo, 0px));
 	z-index: 3;
@@ -546,9 +556,8 @@ a.card:hover {
 	padding-top: 1rem;
 	padding-bottom: 1.8rem;
 
-	/* Niente vetro e niente fascia: le card non arrivano mai qui sotto.
-	   Ci pensa la maschera su .scorrevole, che le dissolve sulla riga in
-	   cui finisce la testata, quindi non c'e' niente da sfocare */
+	/* niente vetro: a nascondere le card che passano qui sotto ci pensa
+	   .velo, che le sfoca */
 
 	& .luogo {
 		margin: 0;
@@ -594,31 +603,24 @@ a.card:hover {
 		margin-right: -0.346em;
 	}
 
-	& .cond {
+	& .cond,
+	& .estremi {
 		margin: 0;
 		font-size: 1.3rem;
 		color: rgba(255, 255, 255, 0.85);
 	}
 
 	& .estremi {
-		margin: 0.15rem 0 0;
-		font-size: 1.3rem;
+		margin-top: 0.15rem;
 		font-weight: 500;
-		color: rgba(255, 255, 255, 0.85);
 	}
 
 }
 
-/* quello che si chiude scorrendo. Si misura max-height e non height
-   perche' l'altezza vera non e' nota in anticipo: cambia con la taglia
-   dei caratteri e con la larghezza dello schermo. Sparisce nella prima
-   meta' della corsa, cosi' a meta' strada e' gia' via e la riga stretta
-   ha spazio per entrare senza sovrapporsi */
-/* non si accorcia: scorre via per conto suo insieme alla testata, e
-   intanto le sue righe si dissolvono una per volta, dal basso: prima gli
-   estremi con la stella, poi la condizione, poi i gradi. La riga
-   compressa compare quando l'ultima e' sparita. Tutte e quattro muovono
-   solo l'opacita', che il browser sa fare senza ridisegnare niente */
+/* non si accorcia: scorre via insieme alla testata, e intanto le sue
+   righe si dissolvono una per volta dal basso, prima gli estremi con la
+   stella, poi la condizione, poi i gradi. La riga compressa compare
+   quando l'ultima e' sparita. Tutte e quattro muovono solo l'opacita' */
 .testata-estesa {
 	/* sta fermo insieme al nome, altrimenti i gradi grandi gli scorrono
 	   sopra prima di essere svaniti: il nome e' trattenuto e il blocco no,
@@ -633,13 +635,9 @@ a.card:hover {
 	}
 }
 
-/* la riga che prende il posto di gradi, condizione ed estremi: sta chiusa
-   finche' il blocco e' aperto, cosi' non si leggono due volte le stesse
-   cose */
-/* la riga che prende il posto di gradi, condizione ed estremi: chiusa
-   finche' il blocco e' aperto, cosi' non si leggono due volte le stesse
-   cose. Entra nella seconda meta' della corsa, quando l'altra e' uscita */
-/* fuori dal flusso, cosi' da aperta non occupa spazio fra il nome e i
+/* la riga che prende il posto di gradi, condizione ed estremi, chiusa
+   finche' il blocco e' aperto per non leggere due volte le stesse cose.
+   Fuori dal flusso, cosi' da aperta non occupa spazio fra il nome e i
    gradi senza bisogno di animare un'altezza. Segue il nome in discesa */
 .riga-stretta {
 	margin: 0;
@@ -861,31 +859,9 @@ a.card:hover {
 	flex-direction: column;
 	gap: 0.7rem;
 
-	/* --taglio e' quanto del bordo di sopra e' gia' finito dietro alla
-	   testata: lo scrive il Cruscotto a ogni fotogramma. La maschera rende
-	   trasparente quella parte, cosi' le card si chiudono su se stesse
-	   arrivando sulla riga della testata invece di passarle sotto, e
-	   tornando su ricompaiono allo stesso modo.
-	   La sfumatura sta SOTTO la riga del taglio, non sopra: sopra il
-	   contenuto deve sparire del tutto, perche' quella parte e' dietro
-	   alla testata e si vedrebbe spuntare dal testo. Allungandola ancorata
-	   sopra succedeva proprio questo. La lunghezza la scrive il Cruscotto
-	   insieme al taglio, e cresce con lui: a pagina ferma vale zero, cosi'
-	   la prima card non si sfuma quando non c'e' niente da nascondere */
 	/* contain dice al browser che quello che c'e' qui dentro non cambia
 	   niente fuori e viceversa */
 	contain: layout;
-
-	--taglio: 0px;
-	/* cresce col taglio ma tre volte piu' in fretta, cosi' e' gia' lunga
-	   quando il contenuto comincia appena a salire; a pagina ferma vale
-	   zero, altrimenti mangerebbe il bordo della prima card */
-	--sfuma: clamp(0px, calc(var(--taglio) * 3), 56px);
-	mask-image: linear-gradient(
-		to bottom,
-		transparent var(--taglio),
-		#000 calc(var(--taglio) + var(--sfuma))
-	);
 }
 
 /* le card dei dati, due per riga. Niente Row/Col qui: le grondaie di
@@ -1082,15 +1058,13 @@ a.card:hover {
 	   griglia, i dati finirebbero sotto le previsioni invece che accanto:
 	   il collocamento automatico non torna indietro di una colonna senza
 	   prima scendere di una riga */
-	/* le due colonne finiscono alla stessa altezza: quella piu' corta spande
-	   lo spazio che le avanza negli stacchi fra le sue card, invece di
-	   lasciarlo tutto in fondo. Un'altezza fissa non funzionerebbe, perche'
-	   cambiano tutte e due con i dati: la riga delle raffiche nella card del
-	   vento vale 36 px e c'e' solo quando l'API la manda, e le percentuali
-	   di pioggia nella previsione fanno oscillare la destra di 68 */
 	.scorrevole > .griglia-dati {
 		grid-column: 1;
 		grid-row: 1;
+		/* la colonna piu' corta spande lo spazio che le avanza negli
+		   stacchi fra le sue card invece di lasciarlo tutto in fondo,
+		   cosi' le due finiscono alla stessa altezza. Un'altezza fissa
+		   non andrebbe: cambiano tutte e due con i dati */
 		align-content: space-between;
 	}
 
@@ -1175,7 +1149,7 @@ a.card:hover {
    stesso bordo, stessa sfocatura. Il bottone non e' piu' un blocco
    staccato, e' la lente dentro il campo */
 .barra-ricerca {
-	background: rgba(84, 99, 132, 0.28);
+	background: rgb(var(--vetro) / 0.28);
 	border: 1px solid rgba(255, 255, 255, 0.09);
 	border-radius: 999px;
 	overflow: hidden;
@@ -1219,7 +1193,7 @@ a.card:hover {
 	/* il fuoco si vede sulla barra intera, non sul pezzo che lo ha preso */
 	&:focus-within {
 		border-color: rgba(255, 255, 255, 0.3);
-		background: rgba(84, 99, 132, 0.4);
+		background: rgb(var(--vetro) / 0.4);
 	}
 
 }
@@ -1390,7 +1364,7 @@ a.card:hover {
 .scheda-nome:hover,
 .scheda-nome:focus-visible {
 	color: #fff;
-	background: rgba(84, 99, 132, 0.45);
+	background: rgb(var(--vetro) / 0.45);
 	border-color: rgba(255, 255, 255, 0.22);
 }
 
@@ -1445,7 +1419,7 @@ a.card:hover {
 	/* oltre i 768 px la barra non cresce piu': su uno schermo largo un
 	   campo da un metro per scriverci 'Milano' e' sproporzionato */
 	max-width: 48rem;
-	background: rgba(84, 99, 132, 0.28);
+	background: rgb(var(--vetro) / 0.28);
 	border: 1px solid rgba(255, 255, 255, 0.09);
 	border-radius: 999px;
 	overflow: hidden;
@@ -1487,7 +1461,7 @@ a.card:hover {
 	/* il fuoco si vede sulla barra intera, non sul pezzo che lo ha preso */
 	&:focus-within {
 		border-color: rgba(255, 255, 255, 0.3);
-		background: rgba(84, 99, 132, 0.4);
+		background: rgb(var(--vetro) / 0.4);
 	}
 
 }
@@ -1547,7 +1521,7 @@ a.card:hover {
 	padding: 0.35rem 0.9rem;
 	border: 1px solid rgba(255, 255, 255, 0.14);
 	border-radius: 999px;
-	background: rgba(84, 99, 132, 0.28);
+	background: rgb(var(--vetro) / 0.28);
 	color: rgba(255, 255, 255, 0.78);
 	font-size: 0.82rem;
 }
@@ -1558,24 +1532,18 @@ a.card:hover {
 	color: #fff;
 }
 
-/* Chiusura della testata e dissolvenza delle card affidate allo
-   scorrimento invece che al JavaScript. Su iPhone la pagina scorre su un
-   thread separato e l'evento scroll arriva al JavaScript molto piu' di
-   rado di sessanta volte al secondo: la pagina scivola liscia mentre la
-   testata si chiude a scatti e la sfumatura sparisce e torna di colpo.
-   Dove non e' supportato (Safari fino alla 18) resta il ripiego scritto
-   nel Cruscotto, che fa la stessa cosa a mano.
+/* La testata si chiude seguendo lo scorrimento e non il JavaScript:
+   su iPhone la pagina scorre su un thread separato e l'evento scroll
+   arriva molto piu' di rado di sessanta volte al secondo. Dove non c'e'
+   (Safari fino alla 18) il Cruscotto fa la stessa cosa a mano.
 
-   Due cose imparate provando, che spiegano come e' scritto:
-
-   1. niente var() dentro animation-range ne' dentro i fotogrammi. Su
-      Safari la maschera non partiva proprio e le card passavano sopra al
-      nome. I tratti di corsa glieli scrive il Cruscotto in riga, in
-      pixel, una volta sola.
-   2. ogni variabile animata resta sull'elemento che la usa, e nessuna
-      di loro si eredita. Provata una variabile sola ereditata dal contenitore,
-      a ogni fotogramma il browser ricalcolava lo stile di tutte le card
-      e dei due grafici: da 60 fotogrammi al secondo a 51 */
+   Due vincoli da non violare:
+   1. niente var() dentro animation-range ne' dentro i fotogrammi: su
+      Safari l'animazione non parte. I tratti li scrive il Cruscotto in
+      riga, in pixel.
+   2. le variabili animate stanno sull'elemento che le usa e non si
+      ereditano, altrimenti il browser ricalcola lo stile di tutto il
+      sottoalbero a ogni fotogramma */
 @supports (animation-timeline: scroll()) {
 	/* testata-scende non sta qui: la scrive il Cruscotto a misura presa,
 	   perche' di quanti pixel deve scendere lo sa solo lui. Qui si anima
@@ -1584,12 +1552,6 @@ a.card:hover {
 	   principale a ogni fotogramma, e la traslazione invece la sa mandare
 	   sul compositore, dove gira lo scorrimento. Era questo che su iPhone
 	   faceva ancora saltare i fotogrammi */
-
-	@keyframes taglio-card {
-		to {
-			--tp: 1;
-		}
-	}
 
 	/* da svanita in poi il blocco esteso non deve piu' rispondere ai
 	   tocchi: invisibile ma ancora cliccabile, la stella coprirebbe le
@@ -1641,6 +1603,16 @@ a.card:hover {
 		animation-timeline: scroll(), scroll();
 	}
 
+	/* scroll(root) e non scroll(): scroll() prende il contenitore di
+	   scorrimento piu' vicino, e basta un overflow: hidden su un
+	   antenato perche' diventi lui. Era successo quando il velo stava
+	   dentro al cielo: prendeva il cielo, che non scorre mai, e restava
+	   invisibile. Alla pagina si punta a mano */
+	.velo {
+		animation: appari linear both;
+		animation-timeline: scroll(root);
+	}
+
 	.luogo {
 		animation: testata-scende linear both;
 		/* dopo l'abbreviazione, non prima: scritta prima, l'abbreviazione
@@ -1649,17 +1621,4 @@ a.card:hover {
 		animation-timeline: scroll();
 	}
 
-	/* una corsa sola, e solo nel tratto in cui il taglio serve davvero.
-	   Provata una variabile che corresse su tutta la pagina per far
-	   scendere la riga del taglio insieme al blocco esteso: il browser
-	   ricalcolava la maschera a ogni fotogramma anche dove non taglia
-	   niente, e ridisegnare undici card e due grafici costa. Con i numeri
-	   alla mano non serviva: il bordo delle card raggiunge la testata solo
-	   dopo che si e' chiusa, perche' lei scende piu' piano di quanto loro
-	   salgano */
-	.scorrevole {
-		animation: taglio-card linear both;
-		animation-timeline: scroll();
-		--taglio: calc(var(--tp) * var(--taglio-massimo-num, 0) * 1px);
-	}
 }
